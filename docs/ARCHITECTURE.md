@@ -74,3 +74,58 @@ types via `read_csv`.
 Unit tests (`sources.test.ts`, vitest): symbol mapping, Stooq CSV parsing and
 response classification (empty / limit / denied / challenge), PoW solving, and
 Yahoo chart payload conversion with null-bar skipping.
+
+## Milestone 2 — technicals agent (CLI-invocable)
+
+### Shared citation schemas (`packages/shared/src/citations.ts`)
+
+`CitationSchema` is a zod discriminated union on `type`, reused by every agent
+and by the synthesis citation gate later:
+
+- `filing` — `{ accessionNumber, url, snippet }` (fundamentals agent).
+- `price-series` — `{ sql, dateRange: { start, end } }` (technicals agent).
+  The SQL embeds the ticker literal, so every citation is copy-paste runnable
+  against the DuckDB file.
+- `article` — `{ url, headline, publishedAt? }` (news/sentiment agent).
+
+### Technicals agent (`packages/server/src/agents/technicals.ts`)
+
+Pure SQL computation over the `prices` table — **no LLM involved**. Exports
+`computeTechnicals(conn, ticker)` (takes an injected `DuckDBConnection`, so
+tests run it against in-memory DuckDB) and `openMarketDb()` (opens
+`data/marketmind.duckdb` **read-only**, safe alongside a running server).
+Output is validated with `TechnicalsReportSchema`
+(`packages/shared/src/technicals.ts`); every stat is `{ value, citation }`:
+
+- **Returns 1m/6m/1y/5y** — latest close vs the last close on or before
+  `latest - INTERVAL`; `value: null` when history is shorter than the window
+  (the citation still records the searched range).
+- **Max drawdown** — running-peak window (`max(close) OVER (ORDER BY date)`),
+  worst `close/peak - 1`, with peak/trough dates and closes.
+- **52-week range** — `max(high)` / `min(low)` over the trailing 52 weeks plus
+  `positionInRange` (0 = at the low, 1 = at the high).
+- **SMA 50/200** — trailing window averages, crossover state
+  (`golden`/`death`/`neutral`/`insufficient-data`) and the most recent date
+  the 50/200 relationship flipped (via `sign()` + `lag()`).
+- **Realized volatility** — 30-bar rolling `stddev_samp` of daily log returns,
+  annualized (× √252), plus its percentile vs the ticker's own full 30d-vol
+  history.
+
+Ticker input is validated against `^[A-Z0-9.\-]{1,10}$` before any SQL is
+built (this is what makes the embedded literal injection-safe). Missing
+tickers throw a clear error listing how to load them and which tickers are
+currently in the DB.
+
+**CLI:** `npm run agent:technicals -- AAPL` (root or server workspace) prints
+the full cited report as pretty JSON via `agents/technicals-cli.ts`.
+
+Unit tests (`agents/technicals.test.ts`, vitest, 8 tests): synthetic fixtures
+in an in-memory DuckDB verify the return math, null returns for short
+histories, drawdown peak/trough detection, 52-week window exclusion of older
+bars, SMA values + death-cross date, volatility value vs a JS-computed
+stddev and percentile, the missing-ticker error, and ticker validation.
+
+**Verified run (2026-07-16):** `AAPL` asOf 2026-07-15 — 1y return +56.6%,
+max drawdown −82.2% (1991-04-02 → 1997-12-23), 52w position 0.99, golden
+cross; `MSFT` — death cross since 2026-01-21, 30d vol 0.365 (75.4th
+percentile of its own history).
