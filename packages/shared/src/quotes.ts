@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PortfolioSnapshotSchema } from "./portfolio.js";
 
 /** A live quote tick relayed to the dashboard over the WebSocket. */
 export const QuoteSchema = z.object({
@@ -31,6 +32,8 @@ export const QuoteRelayMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("quote"), quote: QuoteSchema }),
   /** Acknowledges a subscription change with the client's full ticker set. */
   z.object({ type: z.literal("subscribed"), tickers: z.array(z.string()) }),
+  /** Paper-trading account snapshot — pushed on connect, on every fill, and as held tickers tick. */
+  z.object({ type: z.literal("portfolio"), portfolio: PortfolioSnapshotSchema }),
   z.object({ type: z.literal("error"), message: z.string() }),
 ]);
 

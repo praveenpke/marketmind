@@ -6,11 +6,10 @@
  *
  * DuckDB: opens data/marketmind.duckdb through a SINGLE read-write instance —
  * DuckDB allows only one writer per file and a second instance in the same
- * process would hit the file lock, so the research graph gets an injected
- * connection from this instance instead of its default read-only open. Brief
- * persistence writes through it now; paper trading (milestone 6) will too.
- * Note: while the server is running, separate processes (research CLI,
- * loader) cannot open the same DB file.
+ * process would hit the file lock, so the research graph, brief persistence
+ * and the paper-trading engine all get injected connections from this one
+ * instance. Note: while the server is running, separate processes (research
+ * CLI, loader) cannot open the same DB file.
  */
 import fs from "node:fs";
 import http from "node:http";
@@ -22,6 +21,8 @@ import { DEFAULT_DB_PATH } from "./agents/technicals.js";
 import { createApp } from "./api/app.js";
 import { loadUniverse } from "./api/search.js";
 import { createResearchGraph } from "./pipeline/graph.js";
+import { PaperTradingEngine } from "./portfolio/engine.js";
+import { QuoteFeed } from "./quotes/feed.js";
 import { FinnhubSource } from "./quotes/finnhub.js";
 import { attachQuoteRelay } from "./quotes/relay.js";
 import { StooqPollingSource } from "./quotes/stooq-poll.js";
@@ -51,14 +52,20 @@ const quoteSource: QuoteSource = finnhubKey
   ? new FinnhubSource(finnhubKey)
   : new StooqPollingSource();
 
-const app = createApp({ graph, conn: apiConn, universe: loadUniverse() });
+// One refcounted feed shared by the ws relay and the paper-trading engine.
+const feed = new QuoteFeed(quoteSource);
+const portfolioConn = await instance.connect();
+const portfolio = await PaperTradingEngine.create({ conn: portfolioConn, feed });
+
+const app = createApp({ graph, conn: apiConn, universe: loadUniverse(), portfolio });
 const server = http.createServer(app);
-attachQuoteRelay(server, quoteSource);
+attachQuoteRelay(server, feed, portfolio);
 
 server.listen(PORT, () => {
   console.log(`MarketMind server listening on http://localhost:${PORT}`);
   console.log(`  research SSE : POST /api/research/:ticker`);
   console.log(`  quote relay  : ws://localhost:${PORT}/ws/quotes (source: ${quoteSource.name})`);
+  console.log(`  paper trading: POST /api/trade · GET /api/portfolio ($100k virtual account)`);
 });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

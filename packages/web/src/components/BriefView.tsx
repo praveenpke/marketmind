@@ -6,6 +6,7 @@
  */
 import { useMemo, useState } from "react";
 import type { Citation, EvidenceItem, ResearchBrief } from "@marketmind/shared";
+import { TradeTicket } from "./TradeTicket";
 
 function CitationBlock({ citation }: { citation: Citation }) {
   switch (citation.type) {
@@ -59,9 +60,11 @@ function Footnote({ item }: { item: EvidenceItem }) {
 export interface BriefViewProps {
   brief: ResearchBrief;
   evidence: EvidenceItem[];
+  /** Latest live quote for the brief's ticker — feeds the paper ticket estimate. */
+  lastPrice: number | null;
 }
 
-export function BriefView({ brief, evidence }: BriefViewProps) {
+export function BriefView({ brief, evidence, lastPrice }: BriefViewProps) {
   const evidenceById = useMemo(() => new Map(evidence.map((e) => [e.id, e])), [evidence]);
   const [openRows, setOpenRows] = useState<ReadonlySet<number>>(new Set());
 
@@ -96,6 +99,9 @@ export function BriefView({ brief, evidence }: BriefViewProps) {
         </div>
         <p className="brief-question">Q — {brief.question}</p>
         <p className="thesis">{brief.thesis}</p>
+
+        {/* Act on the verdict without leaving the research view. */}
+        <TradeTicket ticker={brief.ticker} lastPrice={lastPrice} />
 
         <div className="brief-cols">
           <div>

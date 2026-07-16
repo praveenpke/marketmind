@@ -5,11 +5,13 @@
  *   client → { type: "subscribe" | "unsubscribe", tickers: ["AAPL", ...] }
  *   server → { type: "quote", quote: { ticker, price, timestamp, source } }
  *            { type: "subscribed", tickers: [...] }   // ack with full set
+ *            { type: "portfolio", portfolio: {...} }  // paper-trading snapshot
  *            { type: "error", message }
  *
- * Ticker subscriptions are reference-counted across clients: the underlying
- * source (Finnhub socket or Stooq poller) only tracks tickers at least one
- * client wants.
+ * Ticker subscriptions are reference-counted across consumers via the shared
+ * QuoteFeed (this relay's clients + the paper-trading engine's held tickers).
+ * Portfolio snapshots are pushed to EVERY client — on connect, on every fill,
+ * and whenever a held ticker ticks (the engine recomputes P&L server-side).
  */
 import type { Server } from "node:http";
 import { WebSocket, WebSocketServer } from "ws";
@@ -18,42 +20,35 @@ import {
   TickerSchema,
   type QuoteRelayMessage,
 } from "@marketmind/shared";
-import type { QuoteSource } from "./source.js";
+import type { PaperTradingEngine } from "../portfolio/engine.js";
+import type { QuoteFeed } from "./feed.js";
 
-export function attachQuoteRelay(server: Server, source: QuoteSource): WebSocketServer {
+export function attachQuoteRelay(
+  server: Server,
+  feed: QuoteFeed,
+  portfolio: PaperTradingEngine,
+): WebSocketServer {
   const wss = new WebSocketServer({ server, path: "/ws/quotes" });
   const clientTickers = new Map<WebSocket, Set<string>>();
-  const refCounts = new Map<string, number>();
 
   const send = (ws: WebSocket, message: QuoteRelayMessage): void => {
     if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
   };
 
-  const retain = (ticker: string): void => {
-    const count = (refCounts.get(ticker) ?? 0) + 1;
-    refCounts.set(ticker, count);
-    if (count === 1) source.subscribe(ticker);
-  };
-
-  const release = (ticker: string): void => {
-    const count = (refCounts.get(ticker) ?? 0) - 1;
-    if (count <= 0) {
-      refCounts.delete(ticker);
-      source.unsubscribe(ticker);
-    } else {
-      refCounts.set(ticker, count);
-    }
-  };
-
-  source.onQuote((quote) => {
+  feed.onQuote((quote) => {
     for (const [ws, tickers] of clientTickers) {
       if (tickers.has(quote.ticker)) send(ws, { type: "quote", quote });
     }
   });
 
+  portfolio.onSnapshot((snapshot) => {
+    for (const ws of clientTickers.keys()) send(ws, { type: "portfolio", portfolio: snapshot });
+  });
+
   wss.on("connection", (ws) => {
     const tickers = new Set<string>();
     clientTickers.set(ws, tickers);
+    send(ws, { type: "portfolio", portfolio: portfolio.snapshot() });
 
     ws.on("message", (raw) => {
       const parsed = safeParseSubscription(String(raw));
@@ -65,17 +60,17 @@ export function attachQuoteRelay(server: Server, source: QuoteSource): WebSocket
         if (parsed.action === "subscribe") {
           if (!tickers.has(ticker)) {
             tickers.add(ticker);
-            retain(ticker);
+            feed.retain(ticker);
           }
         } else if (tickers.delete(ticker)) {
-          release(ticker);
+          feed.release(ticker);
         }
       }
       send(ws, { type: "subscribed", tickers: [...tickers].sort() });
     });
 
     ws.on("close", () => {
-      for (const ticker of tickers) release(ticker);
+      for (const ticker of tickers) feed.release(ticker);
       clientTickers.delete(ws);
     });
   });

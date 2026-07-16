@@ -8,6 +8,9 @@
  *   GET  /api/prices/:ticker    — downsampled OHLCV history for charts.
  *   GET  /api/tickers?q=        — ticker search over the S&P 500 universe.
  *   GET  /api/briefs            — latest stored briefs (?ticker=&limit=).
+ *   POST /api/trade             — paper-trading market order at the latest
+ *                                 live quote (400 on overspend/oversell).
+ *   GET  /api/portfolio         — account snapshot + recent fills.
  *   GET  /api/health            — liveness probe.
  *
  * The WebSocket quote relay lives on the same HTTP server at /ws/quotes
@@ -19,10 +22,12 @@ import type { DuckDBConnection } from "@duckdb/node-api";
 import {
   PriceRangeSchema,
   TickerSchema,
+  TradeRequestSchema,
   type Constituent,
   type ResearchBriefEvent,
 } from "@marketmind/shared";
 import { streamResearch, type ResearchGraph, type ResearchInput } from "../pipeline/graph.js";
+import { TradeError, type PaperTradingEngine } from "../portfolio/engine.js";
 import { insertBrief, latestBriefs } from "../store/briefs.js";
 import { clampPoints, fetchPriceHistory } from "./prices.js";
 import { searchTickers } from "./search.js";
@@ -35,6 +40,8 @@ export interface AppDeps {
   conn: DuckDBConnection;
   /** Searchable ticker universe (sp500.json). */
   universe: Constituent[];
+  /** Paper-trading engine (fills at the latest live quote, persists to DuckDB). */
+  portfolio: PaperTradingEngine;
 }
 
 /** Parse and validate a :ticker route param, or answer 400 and return null. */
@@ -47,7 +54,7 @@ function tickerParam(req: Request, res: Response): string | null {
   return parsed.data;
 }
 
-export function createApp({ graph, conn, universe }: AppDeps): Express {
+export function createApp({ graph, conn, universe, portfolio }: AppDeps): Express {
   const app = express();
   app.use(cors());
   app.use(express.json());
@@ -90,6 +97,37 @@ export function createApp({ graph, conn, universe }: AppDeps): Express {
     }
     const limit = Number(req.query["limit"] ?? 20);
     res.json(await latestBriefs(conn, { ...(ticker ? { ticker } : {}), limit }));
+  });
+
+  app.get("/api/portfolio", async (_req, res) => {
+    res.json({ portfolio: portfolio.snapshot(), trades: await portfolio.trades(50) });
+  });
+
+  app.post("/api/trade", async (req, res) => {
+    const parsed = TradeRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: `Invalid trade — expected { ticker, side: "buy" | "sell", quantity: positive integer }: ${parsed.error.issues
+          .map((i) => `${i.path.join(".")} ${i.message}`)
+          .join("; ")}`,
+      });
+      return;
+    }
+    try {
+      const result = await portfolio.trade(parsed.data);
+      console.log(
+        `[trade] ${result.trade.side} ${result.trade.quantity} ${result.trade.ticker} @ ${result.trade.price.toFixed(2)} ` +
+          `(cash $${result.portfolio.cash.toFixed(2)}, equity $${result.portfolio.equity.toFixed(2)})`,
+      );
+      res.json(result);
+    } catch (error) {
+      if (error instanceof TradeError) {
+        res.status(error.status).json({ error: error.message });
+        return;
+      }
+      console.error("[trade] failed:", error);
+      res.status(500).json({ error: "trade failed — see server logs" });
+    }
   });
 
   app.post("/api/research/:ticker", async (req, res) => {
