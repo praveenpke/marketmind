@@ -12,7 +12,8 @@
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "load": "npm run load -w @marketmind/server",
-    "agent:technicals": "npm run agent:technicals -w @marketmind/server --"
+    "agent:technicals": "npm run agent:technicals -w @marketmind/server --",
+    "research": "npm run research -w @marketmind/server --"
   },
   "devDependencies": {
     "concurrently": "^10.0.3",
