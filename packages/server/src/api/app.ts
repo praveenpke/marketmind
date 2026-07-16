@@ -1,0 +1,148 @@
+/**
+ * MarketMind Express app.
+ *
+ * Routes:
+ *   POST /api/research/:ticker  — run the LangGraph pipeline, streaming SSE
+ *                                 progress (see api/sse.ts for the protocol);
+ *                                 accepted briefs are persisted to DuckDB.
+ *   GET  /api/prices/:ticker    — downsampled OHLCV history for charts.
+ *   GET  /api/tickers?q=        — ticker search over the S&P 500 universe.
+ *   GET  /api/briefs            — latest stored briefs (?ticker=&limit=).
+ *   GET  /api/health            — liveness probe.
+ *
+ * The WebSocket quote relay lives on the same HTTP server at /ws/quotes
+ * (attached in index.ts, see quotes/relay.ts).
+ */
+import cors from "cors";
+import express, { type Express, type Request, type Response } from "express";
+import type { DuckDBConnection } from "@duckdb/node-api";
+import {
+  PriceRangeSchema,
+  TickerSchema,
+  type Constituent,
+  type ResearchBriefEvent,
+} from "@marketmind/shared";
+import { streamResearch, type ResearchGraph, type ResearchInput } from "../pipeline/graph.js";
+import { insertBrief, latestBriefs } from "../store/briefs.js";
+import { clampPoints, fetchPriceHistory } from "./prices.js";
+import { searchTickers } from "./search.js";
+import { formatSseFrame, ResearchSseSession } from "./sse.js";
+
+export interface AppDeps {
+  /** ONE compiled research graph per process (stateless across runs). */
+  graph: ResearchGraph;
+  /** Read-write DuckDB connection: price reads + brief persistence. */
+  conn: DuckDBConnection;
+  /** Searchable ticker universe (sp500.json). */
+  universe: Constituent[];
+}
+
+/** Parse and validate a :ticker route param, or answer 400 and return null. */
+function tickerParam(req: Request, res: Response): string | null {
+  const parsed = TickerSchema.safeParse(req.params["ticker"]);
+  if (!parsed.success) {
+    res.status(400).json({ error: `Invalid ticker "${req.params["ticker"]}"` });
+    return null;
+  }
+  return parsed.data;
+}
+
+export function createApp({ graph, conn, universe }: AppDeps): Express {
+  const app = express();
+  app.use(cors());
+  app.use(express.json());
+
+  app.get("/api/health", (_req, res) => {
+    res.json({ status: "ok", service: "marketmind-server" });
+  });
+
+  app.get("/api/tickers", (req, res) => {
+    const q = typeof req.query["q"] === "string" ? req.query["q"] : "";
+    res.json({ query: q, results: searchTickers(universe, q) });
+  });
+
+  app.get("/api/prices/:ticker", async (req, res) => {
+    const ticker = tickerParam(req, res);
+    if (!ticker) return;
+    const range = PriceRangeSchema.safeParse(req.query["range"] ?? "1y");
+    if (!range.success) {
+      res.status(400).json({ error: `Invalid range — expected one of 1m, 6m, 1y, 5y, max` });
+      return;
+    }
+    const history = await fetchPriceHistory(conn, ticker, range.data, clampPoints(req.query["points"]));
+    if (!history) {
+      res.status(404).json({ error: `No price history for "${ticker}" — run "npm run load".` });
+      return;
+    }
+    res.json(history);
+  });
+
+  app.get("/api/briefs", async (req, res) => {
+    const rawTicker = req.query["ticker"];
+    let ticker: string | undefined;
+    if (typeof rawTicker === "string" && rawTicker !== "") {
+      const parsed = TickerSchema.safeParse(rawTicker);
+      if (!parsed.success) {
+        res.status(400).json({ error: `Invalid ticker "${rawTicker}"` });
+        return;
+      }
+      ticker = parsed.data;
+    }
+    const limit = Number(req.query["limit"] ?? 20);
+    res.json(await latestBriefs(conn, { ...(ticker ? { ticker } : {}), limit }));
+  });
+
+  app.post("/api/research/:ticker", async (req, res) => {
+    const ticker = tickerParam(req, res);
+    if (!ticker) return;
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const question = typeof body["question"] === "string" ? body["question"] : undefined;
+    const input: ResearchInput = { ticker, ...(question !== undefined ? { question } : {}) };
+
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      Connection: "keep-alive",
+    });
+    res.flushHeaders();
+
+    let clientGone = false;
+    res.on("close", () => {
+      clientGone = true;
+    });
+
+    const session = new ResearchSseSession();
+    const write = (frames: ReturnType<ResearchSseSession["handle"]>): void => {
+      for (const frame of frames) res.write(formatSseFrame(frame));
+    };
+
+    write(session.start());
+    try {
+      for await (const ev of streamResearch(graph, input)) {
+        if (clientGone) break; // breaking cancels the underlying graph stream
+        write(session.handle(ev));
+      }
+      if (!clientGone) {
+        const terminal = session.finish();
+        write([terminal]);
+        if (terminal.event === "brief") {
+          const { brief, evidence } = terminal.data as ResearchBriefEvent;
+          try {
+            const id = await insertBrief(conn, { brief, evidence });
+            console.log(`[research] stored brief #${id} for ${brief.ticker} (${brief.verdict.label})`);
+          } catch (error) {
+            console.error(`[research] failed to store brief for ${ticker}:`, error);
+          }
+        }
+      }
+    } catch (error) {
+      // The stream iterator rejects mid-flight (e.g. missing ANTHROPIC_API_KEY
+      // after router + technicals already streamed) — emit a clean error event.
+      if (!clientGone) write([session.error(error)]);
+    } finally {
+      res.end();
+    }
+  });
+
+  return app;
+}

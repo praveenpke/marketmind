@@ -11,3 +11,27 @@ export const QuoteSchema = z.object({
 });
 
 export type Quote = z.infer<typeof QuoteSchema>;
+
+/**
+ * Client → server message on the `/ws/quotes` WebSocket: manage the set of
+ * tickers this client wants live quotes for.
+ */
+export const QuoteSubscriptionMessageSchema = z.object({
+  type: z.enum(["subscribe", "unsubscribe"]),
+  tickers: z.array(z.string().min(1)).min(1),
+});
+
+export type QuoteSubscriptionMessage = z.infer<typeof QuoteSubscriptionMessageSchema>;
+
+/**
+ * Server → client messages on `/ws/quotes`. The shape is identical whether
+ * quotes originate from the Finnhub socket or keyless Stooq polling.
+ */
+export const QuoteRelayMessageSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("quote"), quote: QuoteSchema }),
+  /** Acknowledges a subscription change with the client's full ticker set. */
+  z.object({ type: z.literal("subscribed"), tickers: z.array(z.string()) }),
+  z.object({ type: z.literal("error"), message: z.string() }),
+]);
+
+export type QuoteRelayMessage = z.infer<typeof QuoteRelayMessageSchema>;
