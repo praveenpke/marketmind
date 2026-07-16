@@ -11,7 +11,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "research": "tsx src/pipeline/research-cli.ts",
-    "quotes:watch": "tsx src/quotes/quotes-cli.ts"
+    "quotes:watch": "tsx src/quotes/quotes-cli.ts",
+    "backtest": "tsx src/backtest/backtest-cli.ts",
+    "backtest:seed": "tsx src/backtest/seed-cli.ts"
   },
   "dependencies": {
     "@duckdb/node-api": "^1.5.4-r.1",

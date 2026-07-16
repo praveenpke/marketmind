@@ -26,6 +26,7 @@ import {
   extractDebt,
   extractMargins,
   fetchCompanyFacts,
+  filterFactsAsOf,
 } from "../edgar/companyfacts.js";
 import {
   MDA_10K,
@@ -37,6 +38,7 @@ import { fetchSubmissions, latestFilings } from "../edgar/filings.js";
 import { getModel } from "../llm.js";
 
 const TICKER_RE = /^[A-Z0-9.\-]{1,10}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Section text is truncated to this many characters before prompting. */
 const MAX_SECTION_CHARS = 40_000;
@@ -68,23 +70,35 @@ export interface FundamentalsEvidence {
  * Fetch and parse everything deterministic from EDGAR for a ticker: filing
  * metadata, XBRL facts, and the Risk Factors / MD&A section text of the two
  * latest 10-Ks. Requests are throttled globally by the EDGAR client.
+ *
+ * `asOf` (YYYY-MM-DD) restricts the view to filings and XBRL facts FILED on
+ * or before that date — point-in-time mode for the backtest seeder. EDGAR's
+ * submissions and companyfacts APIs are cumulative archives, so filtering by
+ * filing date reconstructs exactly what was public on that day.
  */
-export async function gatherFundamentalsEvidence(rawTicker: string): Promise<FundamentalsEvidence> {
+export async function gatherFundamentalsEvidence(
+  rawTicker: string,
+  asOf?: string,
+): Promise<FundamentalsEvidence> {
   const ticker = rawTicker.trim().toUpperCase();
   if (!TICKER_RE.test(ticker)) {
     throw new Error(
       `Invalid ticker "${rawTicker}" — expected 1-10 characters from A-Z, 0-9, "." or "-".`,
     );
   }
+  if (asOf !== undefined && !DATE_RE.test(asOf)) {
+    throw new Error(`Invalid as-of date "${asOf}" — expected YYYY-MM-DD.`);
+  }
 
   const { cik, title } = await resolveCik(ticker);
   const subs = await fetchSubmissions(cik);
-  const facts = await fetchCompanyFacts(cik);
+  const allFacts = await fetchCompanyFacts(cik);
+  const facts = asOf !== undefined ? filterFactsAsOf(allFacts, asOf) : allFacts;
 
-  const tenKs = latestFilings(subs, cik, "10-K", 2);
+  const tenKs = latestFilings(subs, cik, "10-K", 2, asOf);
   const latestTenK = tenKs[0] ?? null;
   const previousTenK = tenKs[1] ?? null;
-  const latestTenQ = latestFilings(subs, cik, "10-Q", 1)[0] ?? null;
+  const latestTenQ = latestFilings(subs, cik, "10-Q", 1, asOf)[0] ?? null;
 
   const annualRevenue = extractAnnualRevenue(facts, cik);
   const margins = extractMargins(facts, cik, annualRevenue);
@@ -300,6 +314,11 @@ export interface FundamentalsOptions {
    * The LangGraph pipeline leaves this unset.
    */
   skipLlm?: boolean;
+  /**
+   * Point-in-time cutoff (YYYY-MM-DD): only filings/facts FILED on or before
+   * this date are visible. Used by the backtest seeder; live runs leave unset.
+   */
+  asOf?: string;
 }
 
 /**
@@ -310,7 +329,7 @@ export async function computeFundamentals(
   rawTicker: string,
   options: FundamentalsOptions = {},
 ): Promise<FundamentalsReport> {
-  const evidence = await gatherFundamentalsEvidence(rawTicker);
+  const evidence = await gatherFundamentalsEvidence(rawTicker, options.asOf);
   const narratives = options.skipLlm ? EMPTY_NARRATIVES : await extractNarratives(evidence);
   return buildFundamentalsReport(evidence, narratives);
 }

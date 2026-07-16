@@ -3,9 +3,12 @@
  * server (see vite.config.ts), so all paths are relative.
  */
 import {
+  BacktestResultSchema,
   PortfolioResponseSchema,
   PriceHistorySchema,
   TradeResponseSchema,
+  type BacktestResult,
+  type BacktestStrategy,
   type Constituent,
   type PortfolioResponse,
   type PriceHistory,
@@ -59,4 +62,14 @@ export async function fetchPortfolio(): Promise<PortfolioResponse> {
 /** POST /api/trade — market order at the latest live quote. */
 export async function submitTrade(request: TradeRequest): Promise<TradeResponse> {
   return TradeResponseSchema.parse(await postJson<unknown>("/api/trade", request));
+}
+
+/** GET /api/backtest — replay a strategy's recommendations vs buy-and-hold SPY. */
+export async function fetchBacktest(
+  strategy: BacktestStrategy,
+  tickers?: string[],
+): Promise<BacktestResult> {
+  const params = new URLSearchParams({ strategy });
+  if (tickers && tickers.length > 0) params.set("tickers", tickers.join(","));
+  return BacktestResultSchema.parse(await getJson<unknown>(`/api/backtest?${params.toString()}`));
 }

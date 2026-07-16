@@ -42,6 +42,7 @@ import { validateBriefCitations } from "./citation-gate.js";
 import { fundamentalsEvidence, newsEvidence, technicalsEvidence } from "./evidence.js";
 
 const TICKER_RE = /^[A-Z0-9.\-]{1,10}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Max regenerations after a citation-gate rejection (per spec). */
 export const MAX_BRIEF_RETRIES = 2;
@@ -51,6 +52,14 @@ const last = <T>(_prev: T, next: T): T => next;
 export const ResearchState = Annotation.Root({
   ticker: Annotation<string>,
   question: Annotation<string>({ reducer: last, default: () => "" }),
+  /**
+   * Point-in-time cutoff (YYYY-MM-DD) for historical seed runs; null = live.
+   * When set, technicals SQL is hard-cut to bars ≤ asOf, fundamentals only
+   * sees filings/facts filed ≤ asOf, and the news agent is skipped (Google
+   * News RSS has no historical archive — fetching today's headlines for a
+   * past date would be lookahead contamination).
+   */
+  asOf: Annotation<string | null>({ reducer: last, default: () => null }),
   /** Set by the router: does the ticker have price history in DuckDB? */
   hasPrices: Annotation<boolean>({ reducer: last, default: () => false }),
   /** Set by the router: is the ticker an SEC EDGAR filer? */
@@ -147,9 +156,10 @@ export interface ResearchGraphOptions {
 
 /** Build the compiled research graph around an open DuckDB connection. */
 export function buildResearchGraph(conn: DuckDBConnection) {
-  async function tickerHasPrices(ticker: string): Promise<boolean> {
+  async function tickerHasPrices(ticker: string, asOf: string | null): Promise<boolean> {
+    const cutoff = asOf ? ` AND date <= DATE '${asOf}'` : "";
     const reader = await conn.runAndReadAll(
-      `SELECT count(*) FROM prices WHERE ticker = '${ticker}'`,
+      `SELECT count(*) FROM prices WHERE ticker = '${ticker}'${cutoff}`,
     );
     const count = reader.getRows()[0]?.[0];
     return typeof count === "bigint" ? count > 0n : Number(count) > 0;
@@ -163,7 +173,10 @@ export function buildResearchGraph(conn: DuckDBConnection) {
         `Invalid ticker "${state.ticker}" — expected 1-10 characters from A-Z, 0-9, "." or "-".`,
       );
     }
-    const hasPrices = await tickerHasPrices(ticker);
+    if (state.asOf !== null && !DATE_RE.test(state.asOf)) {
+      throw new Error(`Invalid as-of date "${state.asOf}" — expected YYYY-MM-DD.`);
+    }
+    const hasPrices = await tickerHasPrices(ticker, state.asOf);
     let hasFiler = false;
     try {
       await resolveCik(ticker);
@@ -191,19 +204,26 @@ export function buildResearchGraph(conn: DuckDBConnection) {
   /** 2. Fundamentals agent (EDGAR + Haiku extraction). */
   async function fundamentalsNode(state: ResearchStateType): Promise<ResearchStateUpdate> {
     if (!state.hasFiler) return { fundamentals: null };
-    const report = await computeFundamentals(state.ticker);
+    const report = await computeFundamentals(
+      state.ticker,
+      state.asOf !== null ? { asOf: state.asOf } : {},
+    );
     return { fundamentals: report, evidence: fundamentalsEvidence(report) };
   }
 
   /** 3. Technicals agent (pure SQL over DuckDB). */
   async function technicalsNode(state: ResearchStateType): Promise<ResearchStateUpdate> {
     if (!state.hasPrices) return { technicals: null };
-    const report = await computeTechnicals(conn, state.ticker);
+    const report = await computeTechnicals(conn, state.ticker, state.asOf ?? undefined);
     return { technicals: report, evidence: technicalsEvidence(report) };
   }
 
   /** 4. News/sentiment agent (Google News RSS or Finnhub + Haiku). */
   async function newsNode(state: ResearchStateType): Promise<ResearchStateUpdate> {
+    // Point-in-time honesty: neither Google News RSS nor Finnhub's free tier
+    // serves a historical archive, so for as-of runs we SKIP news entirely
+    // rather than pretend today's headlines existed on the as-of date.
+    if (state.asOf !== null) return { sentiment: null };
     const report = await analyzeNews(state.ticker);
     return { sentiment: report, evidence: newsEvidence(report) };
   }
@@ -351,6 +371,8 @@ export interface ResearchStreamEvent {
 export interface ResearchInput {
   ticker: string;
   question?: string;
+  /** Point-in-time cutoff (YYYY-MM-DD) for historical seed runs. */
+  asOf?: string;
 }
 
 /**
@@ -362,7 +384,7 @@ export async function* streamResearch(
   input: ResearchInput,
 ): AsyncGenerator<ResearchStreamEvent> {
   const stream = await graph.stream(
-    { ticker: input.ticker, question: input.question ?? "" },
+    { ticker: input.ticker, question: input.question ?? "", asOf: input.asOf ?? null },
     { streamMode: "updates" },
   );
   for await (const chunk of stream) {
@@ -377,5 +399,9 @@ export async function runResearch(
   graph: ResearchGraph,
   input: ResearchInput,
 ): Promise<ResearchStateType> {
-  return graph.invoke({ ticker: input.ticker, question: input.question ?? "" });
+  return graph.invoke({
+    ticker: input.ticker,
+    question: input.question ?? "",
+    asOf: input.asOf ?? null,
+  });
 }

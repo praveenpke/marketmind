@@ -1,3 +1,4 @@
+export * from "./backtest.js";
 export * from "./brief.js";
 export * from "./citations.js";
 export * from "./fundamentals.js";
