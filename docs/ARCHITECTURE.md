@@ -129,3 +129,91 @@ stddev and percentile, the missing-ticker error, and ticker validation.
 max drawdown −82.2% (1991-04-02 → 1997-12-23), 52w position 0.99, golden
 cross; `MSFT` — death cross since 2026-01-21, 30d vol 0.365 (75.4th
 percentile of its own history).
+
+## Fundamentals agent (milestone 3, node 2)
+
+`packages/server/src/edgar/` is a deterministic SEC EDGAR layer:
+ticker→CIK via `company_tickers.json`, latest 10-K/10-Q metadata via the
+submissions API, revenue/margins/debt from XBRL company facts, and Risk
+Factors/MD&A section text from the primary filing document (150ms-throttled
+client with the SEC-required User-Agent).
+`packages/server/src/agents/fundamentals.ts` composes it with a haiku
+extraction stage (per-node routing via `llm.ts`): year-over-year risk-factor
+deltas between the two latest 10-Ks and an MD&A summary. Every fact —
+deterministic or LLM-extracted — carries a
+`{ source: { accessionNumber, url, snippet } }` filing citation (shared
+`FilingCitationSchema`); the report is validated by
+`FundamentalsReportSchema`. Live integration tests hit real EDGAR for AAPL
+and MSFT (`edgar.test.ts`); LLM plumbing is verified with synthetic objects
+only (`fundamentals.test.ts`).
+
+## News/sentiment agent (milestone 3, node 4)
+
+`packages/server/src/news/*` + `agents/news.ts`. Headlines via a
+`HeadlineSource` interface: keyless Google News RSS (default;
+fast-xml-parser, RFC-822→ISO dates, source-suffix stripping) or Finnhub
+company-news when `FINNHUB_API_KEY` is set. Pure curation (last-30-days
+filter, URL+title dedupe, newest-first cap 20) and pure aggregation
+(distribution, mean, 7-day-half-life recency-weighted score, ±0.15 overall
+threshold). Per-article classification is batched (10/call) through the
+shared `llm.ts` Haiku client with an injectable classifier for tests. Output
+is a zod-validated `NewsReport`; every article carries an
+`{ type: 'article' }` citation. Live smoke check:
+`npx tsx src/news/headlines-cli.ts AAPL`.
+
+## Milestone 3 — LangGraph research pipeline (debate + cited brief)
+
+`packages/server/src/pipeline/graph.ts` is a real `@langchain/langgraph`
+`StateGraph` over Annotation-based state
+`{ ticker, question, fundamentals, technicals, sentiment, evidence,
+debateTranscript, brief, briefAttempts, briefProblems }`:
+
+```
+                 ┌─ fundamentals-agent ─┐
+START → router ──┼─ technicals-agent  ──┼─(join)─ debate → synthesis → END
+                 └─ news-agent        ──┘             ↺ citation gate,
+                                                        ≤2 retries
+```
+
+- **Router** validates the ticker: price history in DuckDB (`prices` count)
+  and/or a resolvable SEC EDGAR filer — either suffices; neither is a clear
+  error. It then fans out over three unconditional edges (**true parallel
+  fan-out**), joined by `addEdge([...agents], "debate")`.
+- **Evidence IDs** (`pipeline/evidence.ts`): each agent's report is flattened
+  into `EvidenceItem`s with stable IDs — `F#` fundamentals, `T#` technicals,
+  `N#` news — appended to `state.evidence` via a concat reducer (safe under
+  the parallel fan-out because prefixes can't collide). Each item pairs a
+  human-readable `statement` with its shared-schema `citation` (the
+  fundamentals wrapper key is `source`, technicals/news use `citation`; the
+  builders normalize both into `EvidenceItem.citation`).
+- **Debate node** (Sonnet via `getModel("debate")`): bull opening → bear
+  opening → bull rebuttal → bear rebuttal, each a structured-output turn
+  `{ argument, citedEvidenceIds }` grounded ONLY in the evidence dossier —
+  arguments cite evidence IDs, never raw facts.
+- **Synthesis node** (Sonnet): produces the brief — thesis, key risks,
+  verdict (bullish/neutral/bearish + confidence 0..1) and a claims table.
+- **Citation gate** (`pipeline/citation-gate.ts`, pure logic):
+  `validateBriefCitations(candidate, knownEvidenceIds)` rejects any claim
+  with zero evidence IDs or a dangling ID and returns human-readable
+  problems. A conditional edge loops synthesis back with the problems as
+  prompt feedback (max 2 retries), then throws. `ResearchBriefSchema`
+  (shared `brief.ts`) structurally guarantees `evidenceIds.min(1)` per claim.
+- **Streaming:** `streamResearch(graph, { ticker, question? })` yields one
+  `{ node, update }` event per completed node (LangGraph "updates" mode) —
+  the milestone-4 API bridges this straight to SSE. `runResearch` returns the
+  final state.
+
+**CLI:** `npm run research -- AAPL ["question"]` streams node-by-node
+progress, then prints the brief with its claims table and citation footnotes.
+
+**Keyless behavior (verified 2026-07-16):** with no `ANTHROPIC_API_KEY`, the
+router validates AAPL (prices + SEC filer), the technicals node streams 8
+real cited evidence items (T1–T8, e.g. "1-year return +56.6%" with its exact
+SQL + date range), and the run fails at the LLM boundary with the single
+clear error `ANTHROPIC_API_KEY missing — add it to .env`.
+
+Unit tests (`pipeline/pipeline.test.ts`, 9 tests): the citation gate against
+synthetic briefs (valid / uncited claim / dangling ID / malformed shape /
+multiple problems), the evidence-ID builders over synthetic reports, and
+graph compilation + structure (nodes, parallel fan-out edges, synthesis retry
+loop) against in-memory DuckDB.
