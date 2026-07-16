@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+data/
+*.duckdb
+*.duckdb.wal
+
+# Playwright artifacts
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
