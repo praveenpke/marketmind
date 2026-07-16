@@ -360,3 +360,55 @@ in the strip (AAPL 328.11, MSFT 398.18, NVDA 210.22, TSLA 392.38, SPY 752.78),
 ws status "live", AAPL 1Y chart from 251 real DuckDB bars, search "apple" →
 AAPL kicked off an SSE run that streamed router done → technicals done
 (+8 evidence) → fundamentals/news running → missing-key setup callout.
+
+## Milestone 6 — paper trading (live P&L over the quote relay)
+
+Virtual **$100k** account; market orders fill server-side at the latest live
+quote. Zero mock data: fills price off the same keyless Stooq poller (or
+Finnhub socket when keyed) that feeds the dashboard.
+
+**Server:**
+
+- `portfolio/math.ts` — pure position math (unit-tested with synthetic
+  fills): buys re-weight a running **average cost**; sells realize
+  `qty × (price − avgCost)` and keep `avgCost` on the remainder;
+  `computeSnapshot` marks open lots to the latest quotes (cost basis when a
+  ticker hasn't ticked yet) and totals cash/market value/equity/P&L.
+- `portfolio/engine.ts` — `PaperTradingEngine`: in-memory account + latest-
+  quote cache, write-through persistence, and a promise queue so concurrent
+  HTTP trades can't oversell. A trade on a cold ticker retains it on the feed
+  and waits for its first tick (Stooq polls new tickers immediately, ~1–3s;
+  503 after 12s). Overspend/oversell reject with clear messages → **400s**.
+- `quotes/feed.ts` — `QuoteFeed`, the refcounting that used to live inside
+  the ws relay, now shared: the relay retains tickers per subscribed client
+  AND the engine retains every held ticker — so P&L keeps recomputing on each
+  tick even with no dashboard open, and one consumer's unsubscribe can't kill
+  the other's stream.
+- `store/portfolio.ts` — DuckDB tables `paper_account` (one row: cash,
+  starting cash, realized P&L), `paper_positions` (ticker, qty, avg cost),
+  `paper_trades` (append-only fills). Same single read-write instance as
+  everything else (new connection injected in `index.ts`); the engine reloads
+  state from these tables on boot and re-retains held tickers.
+- API: `POST /api/trade` `{ ticker, side, quantity }` → `{ trade, portfolio }`
+  (400 invalid/overspend/oversell, 503 no quote); `GET /api/portfolio` →
+  snapshot + recent fills.
+- ws: the relay pushes `{ type: "portfolio", portfolio }` on the existing
+  `/ws/quotes` socket — on connect, after every fill, and whenever a held
+  ticker ticks.
+
+**Web:** `useQuotes` now also carries the portfolio snapshot (still ONE
+WebSocket); masthead gains a live equity + total-P&L readout; `TradeTicket`
+(whole-share buy/sell with live cost estimate, inline fill/reject notes)
+renders on both the chart panel and the research brief; `PortfolioPanel`
+(panel 04) shows account stats, a positions table whose unrealized-P&L cells
+flash on every server push, and the fill history (refetched only when
+`tradeCount` changes).
+
+**Verified live (2026-07-16, keyless):** real buys/sells over curl filled at
+live Stooq quotes (AAPL @ 328.105, MSFT @ 398.175), portfolio JSON evolved
+across 5 fills (cash $100,000 → $76,921.43, 40 AAPL + 25 MSFT), guards
+answered 400 ("Cannot sell 9999 MSFT — only 25 shares held", "Insufficient
+cash: … $21,022,500.00 but only $80,202.48"), state survived a server
+restart, and a Playwright-driven buy through the UI ticket produced
+`docs/screenshots/portfolio.png`. 15 new vitest cases cover the fill math and
+the engine (in-memory DuckDB + synthetic quote source).

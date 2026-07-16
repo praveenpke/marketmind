@@ -16,6 +16,7 @@ import {
 } from "recharts";
 import type { Candle, PriceRange } from "@marketmind/shared";
 import { fetchPriceHistory } from "../lib/api";
+import { TradeTicket } from "./TradeTicket";
 
 const RANGES: ReadonlyArray<{ value: PriceRange; label: string }> = [
   { value: "1m", label: "1M" },
@@ -64,7 +65,13 @@ function ChartTip({ active, payload }: TipProps) {
   );
 }
 
-export function PricePanel({ ticker }: { ticker: string }) {
+export interface PricePanelProps {
+  ticker: string;
+  /** Latest live quote (WebSocket) — feeds the paper ticket estimate. */
+  livePrice: number | null;
+}
+
+export function PricePanel({ ticker, livePrice }: PricePanelProps) {
   const [range, setRange] = useState<PriceRange>("1y");
   const { data, isPending, error } = useQuery({
     queryKey: ["prices", ticker, range],
@@ -161,6 +168,7 @@ export function PricePanel({ ticker }: { ticker: string }) {
           {data.sourceBars.toLocaleString()} DAILY BARS → {data.candles.length} CANDLES · STOOQ OHLCV VIA DUCKDB
         </div>
       )}
+      <TradeTicket ticker={ticker} lastPrice={livePrice} />
     </section>
   );
 }

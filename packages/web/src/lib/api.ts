@@ -3,19 +3,36 @@
  * server (see vite.config.ts), so all paths are relative.
  */
 import {
+  PortfolioResponseSchema,
   PriceHistorySchema,
+  TradeResponseSchema,
   type Constituent,
+  type PortfolioResponse,
   type PriceHistory,
   type PriceRange,
+  type TradeRequest,
+  type TradeResponse,
 } from "@marketmind/shared";
 
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+async function parseOrThrow<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
     throw new Error(body?.error ?? `${res.status} ${res.statusText}`);
   }
   return (await res.json()) as T;
+}
+
+async function getJson<T>(url: string): Promise<T> {
+  return parseOrThrow<T>(await fetch(url));
+}
+
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return parseOrThrow<T>(res);
 }
 
 /** GET /api/tickers?q= — ranked ticker search over the S&P 500 universe. */
@@ -32,4 +49,14 @@ export async function fetchPriceHistory(ticker: string, range: PriceRange): Prom
     `/api/prices/${encodeURIComponent(ticker)}?range=${range}&points=500`,
   );
   return PriceHistorySchema.parse(raw);
+}
+
+/** GET /api/portfolio — paper-trading account snapshot + recent fills. */
+export async function fetchPortfolio(): Promise<PortfolioResponse> {
+  return PortfolioResponseSchema.parse(await getJson<unknown>("/api/portfolio"));
+}
+
+/** POST /api/trade — market order at the latest live quote. */
+export async function submitTrade(request: TradeRequest): Promise<TradeResponse> {
+  return TradeResponseSchema.parse(await postJson<unknown>("/api/trade", request));
 }
