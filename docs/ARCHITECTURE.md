@@ -217,3 +217,89 @@ synthetic briefs (valid / uncited claim / dangling ID / malformed shape /
 multiple problems), the evidence-ID builders over synthetic reports, and
 graph compilation + structure (nodes, parallel fan-out edges, synthesis retry
 loop) against in-memory DuckDB.
+
+## Milestone 4 — Express API + SSE streaming + WebSocket quote relay
+
+`npm run dev:server` (tsx watch, `PORT` env, default 5174) boots ONE HTTP
+server (`packages/server/src/index.ts`) hosting both the Express API and the
+`/ws/quotes` WebSocket.
+
+**DuckDB single-writer note:** the server opens `data/marketmind.duckdb`
+through a single **read-write** `DuckDBInstance` (two connections from it:
+one injected into the research graph via `createResearchGraph({ db })`, one
+for API reads + brief writes). DuckDB allows only one writer per file and a
+second instance in the same process hits the file lock, so this replaces the
+graph's default read-only open. Paper trading (milestone 6) will write through
+the same instance. While the server runs, separate processes (research CLI,
+loader) cannot open the DB file.
+
+### Express API (`src/api/`)
+
+- **`POST /api/research/:ticker`** — runs the LangGraph pipeline and streams
+  SSE (body optionally `{ "question": "..." }`). Protocol (shared zod schemas
+  in `shared/src/research-stream.ts`): `event: progress` frames
+  `{ node, status: started|finished|retrying, evidenceAdded, detail }`, then
+  terminal `event: brief` `{ brief, evidence }` (full pool for footnotes) or
+  `event: error` `{ message }`. `api/sse.ts` is the pure bridge:
+  `ResearchSseSession` infers "started" events from the graph topology
+  (router → 3 parallel agents; debate starts only when all three finish;
+  synthesis restarts on a citation-gate `retrying`), accumulates evidence, and
+  `formatSseFrame` serializes to the wire. Pipeline rejections mid-stream
+  (e.g. the keyless `ANTHROPIC_API_KEY missing — add it to .env`) become a
+  clean `error` event. Accepted briefs are persisted (see below).
+- **`GET /api/prices/:ticker?range=1m|6m|1y|5y|max&points=N`** — chart
+  history downsampled **in DuckDB** (`api/prices.ts`): rows in range are
+  split into ≤N buckets (N clamped 10–2000, default 500), each aggregated to
+  one candle (open = first, high/low = extremes, close = last, volume = sum).
+- **`GET /api/tickers?q=`** — search over `sp500.json` (`api/search.ts`):
+  exact ticker → ticker prefix → name substring, market-cap order per tier.
+- **`GET /api/briefs?ticker=&limit=`** — latest stored briefs, newest first.
+- **`GET /api/health`** — liveness.
+
+### Brief persistence (`src/store/briefs.ts`)
+
+DuckDB `briefs` table (sequence id, ticker, question, `as_of DATE`, verdict,
+confidence, brief/evidence JSON, created_at). The API stamps `as_of = today`;
+the milestone-7 backtester will replay these rows and its point-in-time seed
+runs will set past `as_of` dates. Read back as zod-validated `StoredBrief`s.
+
+### WebSocket quote relay (`src/quotes/`)
+
+`attachQuoteRelay(server, source)` serves `/ws/quotes`. Client sends
+`{ type: "subscribe"|"unsubscribe", tickers: [...] }`; server replies
+`{ type: "subscribed", tickers }` acks, `{ type: "quote", quote }` ticks and
+`{ type: "error", message }` (shared schemas in `shared/src/quotes.ts`).
+Subscriptions are reference-counted across clients, so the underlying source
+only tracks tickers someone is watching.
+
+`QuoteSource` (`quotes/source.ts`) has two implementations emitting the
+identical `Quote` shape `{ ticker, price, timestamp, source }`:
+
+1. **`FinnhubSource`** (`quotes/finnhub.ts`) — real `wss://ws.finnhub.io`
+   trades when `FINNHUB_API_KEY` is set; reconnects with capped exponential
+   backoff and re-subscribes on reconnect. (Never live-tested — no key.)
+2. **`StooqPollingSource`** (`quotes/stooq-poll.ts`) — keyless default:
+   polls Stooq server-side every 15s (immediate first poll per new ticker,
+   250ms gap between tickers, non-overlapping cycles). Stooq **retired the
+   `/q/l/` snapshot-CSV endpoint** (404 on stooq.com and stooq.pl as of
+   2026-07-16, even with a solved challenge cookie — verified live), so the
+   poller fetches the quote page `/q/?s=<sym>` and parses the stable
+   `id=aq_<sym>_*` fields (`ct` current/extended trade, falling back to `c4`
+   session close), reusing the loader's SHA-256 PoW challenge solver + cookie.
+
+**Smoke client:** `npm run quotes:watch -- AAPL MSFT [--count N]`
+(`quotes/quotes-cli.ts`) subscribes over a real socket and exits after N
+quotes.
+
+**Verified live (2026-07-16, keyless):** SSE for AAPL streamed router
+started/finished → 3 agents started → technicals finished (`evidenceAdded: 8`)
+→ `error {"message":"ANTHROPIC_API_KEY missing — add it to .env"}`; prices +
+search + briefs endpoints returned real data; the ws client received real
+Stooq quotes (`AAPL 327.555`, `MSFT 399.96`) including a second 15s poll
+cycle.
+
+Unit tests (28 new, all synthetic inputs): SSE frame serialization + the full
+session topology including the retry loop (`api/api.test.ts`), search
+ranking, DuckDB downsampling on generated bars, Finnhub/Stooq quote message
+shaping (`quotes/quotes.test.ts`), and the briefs store round-trip against
+in-memory DuckDB (`store/briefs.test.ts`).

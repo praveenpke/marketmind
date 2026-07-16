@@ -71,3 +71,22 @@ export const ResearchBriefSchema = z.object({
   claims: z.array(BriefClaimSchema).min(1),
 });
 export type ResearchBrief = z.infer<typeof ResearchBriefSchema>;
+
+/**
+ * A finished brief persisted in the DuckDB `briefs` table. The dashboard's
+ * "latest briefs" view reads these, and the backtester replays them: `asOf`
+ * is the point-in-time date the recommendation applies to (equals the run
+ * date for live API runs; historical seed runs set past dates).
+ */
+export const StoredBriefSchema = z.object({
+  id: z.number().int(),
+  ticker: z.string().min(1),
+  question: z.string().min(1),
+  /** Point-in-time recommendation date (YYYY-MM-DD). */
+  asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "expected YYYY-MM-DD"),
+  /** ISO-8601 timestamp of when the brief row was written. */
+  createdAt: z.string().min(1),
+  brief: ResearchBriefSchema,
+  evidence: z.array(EvidenceItemSchema),
+});
+export type StoredBrief = z.infer<typeof StoredBriefSchema>;
