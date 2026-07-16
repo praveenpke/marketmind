@@ -1,0 +1,2014 @@
+[
+  {
+    "ticker": "NVDA",
+    "name": "Nvidia"
+  },
+  {
+    "ticker": "MSFT",
+    "name": "Microsoft"
+  },
+  {
+    "ticker": "AAPL",
+    "name": "Apple Inc."
+  },
+  {
+    "ticker": "GOOGL",
+    "name": "Alphabet Inc. (Class A)"
+  },
+  {
+    "ticker": "GOOG",
+    "name": "Alphabet Inc. (Class C)"
+  },
+  {
+    "ticker": "AMZN",
+    "name": "Amazon"
+  },
+  {
+    "ticker": "META",
+    "name": "Meta Platforms"
+  },
+  {
+    "ticker": "AVGO",
+    "name": "Broadcom"
+  },
+  {
+    "ticker": "TSLA",
+    "name": "Tesla, Inc."
+  },
+  {
+    "ticker": "BRK.B",
+    "name": "Berkshire Hathaway"
+  },
+  {
+    "ticker": "LLY",
+    "name": "Lilly (Eli)"
+  },
+  {
+    "ticker": "WMT",
+    "name": "Walmart"
+  },
+  {
+    "ticker": "JPM",
+    "name": "JPMorgan Chase"
+  },
+  {
+    "ticker": "V",
+    "name": "Visa Inc."
+  },
+  {
+    "ticker": "ORCL",
+    "name": "Oracle Corporation"
+  },
+  {
+    "ticker": "MA",
+    "name": "Mastercard"
+  },
+  {
+    "ticker": "XOM",
+    "name": "ExxonMobil"
+  },
+  {
+    "ticker": "NFLX",
+    "name": "Netflix"
+  },
+  {
+    "ticker": "JNJ",
+    "name": "Johnson & Johnson"
+  },
+  {
+    "ticker": "COST",
+    "name": "Costco"
+  },
+  {
+    "ticker": "PG",
+    "name": "Procter & Gamble"
+  },
+  {
+    "ticker": "ABBV",
+    "name": "AbbVie"
+  },
+  {
+    "ticker": "HD",
+    "name": "Home Depot (The)"
+  },
+  {
+    "ticker": "PLTR",
+    "name": "Palantir Technologies"
+  },
+  {
+    "ticker": "BAC",
+    "name": "Bank of America"
+  },
+  {
+    "ticker": "UNH",
+    "name": "UnitedHealth Group"
+  },
+  {
+    "ticker": "KO",
+    "name": "Coca-Cola Company (The)"
+  },
+  {
+    "ticker": "CRM",
+    "name": "Salesforce"
+  },
+  {
+    "ticker": "CVX",
+    "name": "Chevron Corporation"
+  },
+  {
+    "ticker": "WFC",
+    "name": "Wells Fargo"
+  },
+  {
+    "ticker": "PM",
+    "name": "Philip Morris International"
+  },
+  {
+    "ticker": "CSCO",
+    "name": "Cisco"
+  },
+  {
+    "ticker": "AMD",
+    "name": "Advanced Micro Devices"
+  },
+  {
+    "ticker": "GE",
+    "name": "GE Aerospace"
+  },
+  {
+    "ticker": "IBM",
+    "name": "IBM"
+  },
+  {
+    "ticker": "ABT",
+    "name": "Abbott Laboratories"
+  },
+  {
+    "ticker": "MS",
+    "name": "Morgan Stanley"
+  },
+  {
+    "ticker": "LIN",
+    "name": "Linde plc"
+  },
+  {
+    "ticker": "MCD",
+    "name": "McDonald's"
+  },
+  {
+    "ticker": "GS",
+    "name": "Goldman Sachs"
+  },
+  {
+    "ticker": "INTU",
+    "name": "Intuit"
+  },
+  {
+    "ticker": "AXP",
+    "name": "American Express"
+  },
+  {
+    "ticker": "MRK",
+    "name": "Merck & Co."
+  },
+  {
+    "ticker": "T",
+    "name": "AT&T"
+  },
+  {
+    "ticker": "DIS",
+    "name": "Walt Disney Company (The)"
+  },
+  {
+    "ticker": "PEP",
+    "name": "PepsiCo"
+  },
+  {
+    "ticker": "VZ",
+    "name": "Verizon"
+  },
+  {
+    "ticker": "RTX",
+    "name": "RTX Corporation"
+  },
+  {
+    "ticker": "TMO",
+    "name": "Thermo Fisher Scientific"
+  },
+  {
+    "ticker": "BKNG",
+    "name": "Booking Holdings"
+  },
+  {
+    "ticker": "QCOM",
+    "name": "Qualcomm"
+  },
+  {
+    "ticker": "CAT",
+    "name": "Caterpillar Inc."
+  },
+  {
+    "ticker": "TXN",
+    "name": "Texas Instruments"
+  },
+  {
+    "ticker": "ADBE",
+    "name": "Adobe Inc."
+  },
+  {
+    "ticker": "AMGN",
+    "name": "Amgen"
+  },
+  {
+    "ticker": "SPGI",
+    "name": "S&P Global"
+  },
+  {
+    "ticker": "BSX",
+    "name": "Boston Scientific"
+  },
+  {
+    "ticker": "SCHW",
+    "name": "Charles Schwab Corporation"
+  },
+  {
+    "ticker": "UBER",
+    "name": "Uber"
+  },
+  {
+    "ticker": "ANET",
+    "name": "Arista Networks"
+  },
+  {
+    "ticker": "BLK",
+    "name": "BlackRock"
+  },
+  {
+    "ticker": "C",
+    "name": "Citigroup"
+  },
+  {
+    "ticker": "TJX",
+    "name": "TJX Companies"
+  },
+  {
+    "ticker": "NEE",
+    "name": "NextEra Energy"
+  },
+  {
+    "ticker": "A",
+    "name": "Agilent Technologies"
+  },
+  {
+    "ticker": "ABNB",
+    "name": "Airbnb"
+  },
+  {
+    "ticker": "ACGL",
+    "name": "Arch Capital Group"
+  },
+  {
+    "ticker": "ACN",
+    "name": "Accenture"
+  },
+  {
+    "ticker": "ADI",
+    "name": "Analog Devices"
+  },
+  {
+    "ticker": "ADM",
+    "name": "Archer Daniels Midland"
+  },
+  {
+    "ticker": "ADP",
+    "name": "Automatic Data Processing"
+  },
+  {
+    "ticker": "ADSK",
+    "name": "Autodesk"
+  },
+  {
+    "ticker": "AEE",
+    "name": "Ameren"
+  },
+  {
+    "ticker": "AEP",
+    "name": "American Electric Power"
+  },
+  {
+    "ticker": "AES",
+    "name": "AES Corporation"
+  },
+  {
+    "ticker": "AFL",
+    "name": "Aflac"
+  },
+  {
+    "ticker": "AIG",
+    "name": "American International Group"
+  },
+  {
+    "ticker": "AIZ",
+    "name": "Assurant"
+  },
+  {
+    "ticker": "AJG",
+    "name": "Arthur J. Gallagher & Co."
+  },
+  {
+    "ticker": "AKAM",
+    "name": "Akamai Technologies"
+  },
+  {
+    "ticker": "ALB",
+    "name": "Albemarle Corporation"
+  },
+  {
+    "ticker": "ALGN",
+    "name": "Align Technology"
+  },
+  {
+    "ticker": "ALL",
+    "name": "Allstate"
+  },
+  {
+    "ticker": "ALLE",
+    "name": "Allegion"
+  },
+  {
+    "ticker": "AMAT",
+    "name": "Applied Materials"
+  },
+  {
+    "ticker": "AMCR",
+    "name": "Amcor"
+  },
+  {
+    "ticker": "AME",
+    "name": "Ametek"
+  },
+  {
+    "ticker": "AMP",
+    "name": "Ameriprise Financial"
+  },
+  {
+    "ticker": "AMT",
+    "name": "American Tower"
+  },
+  {
+    "ticker": "AON",
+    "name": "Aon plc"
+  },
+  {
+    "ticker": "AOS",
+    "name": "A. O. Smith"
+  },
+  {
+    "ticker": "APA",
+    "name": "APA Corporation"
+  },
+  {
+    "ticker": "APD",
+    "name": "Air Products"
+  },
+  {
+    "ticker": "APH",
+    "name": "Amphenol"
+  },
+  {
+    "ticker": "APO",
+    "name": "Apollo Global Management"
+  },
+  {
+    "ticker": "APP",
+    "name": "AppLovin"
+  },
+  {
+    "ticker": "APTV",
+    "name": "Aptiv"
+  },
+  {
+    "ticker": "ARE",
+    "name": "Alexandria Real Estate Equities"
+  },
+  {
+    "ticker": "ARES",
+    "name": "Ares Management"
+  },
+  {
+    "ticker": "ATO",
+    "name": "Atmos Energy"
+  },
+  {
+    "ticker": "AVB",
+    "name": "AvalonBay Communities"
+  },
+  {
+    "ticker": "AVY",
+    "name": "Avery Dennison"
+  },
+  {
+    "ticker": "AWK",
+    "name": "American Water Works"
+  },
+  {
+    "ticker": "AXON",
+    "name": "Axon Enterprise"
+  },
+  {
+    "ticker": "AZO",
+    "name": "AutoZone"
+  },
+  {
+    "ticker": "BA",
+    "name": "Boeing"
+  },
+  {
+    "ticker": "BALL",
+    "name": "Ball Corporation"
+  },
+  {
+    "ticker": "BAX",
+    "name": "Baxter International"
+  },
+  {
+    "ticker": "BBY",
+    "name": "Best Buy"
+  },
+  {
+    "ticker": "BDX",
+    "name": "Becton Dickinson"
+  },
+  {
+    "ticker": "BEN",
+    "name": "Franklin Resources"
+  },
+  {
+    "ticker": "BF.B",
+    "name": "Brown–Forman"
+  },
+  {
+    "ticker": "BG",
+    "name": "Bunge Global"
+  },
+  {
+    "ticker": "BIIB",
+    "name": "Biogen"
+  },
+  {
+    "ticker": "BKR",
+    "name": "Baker Hughes"
+  },
+  {
+    "ticker": "BLDR",
+    "name": "Builders FirstSource"
+  },
+  {
+    "ticker": "BMY",
+    "name": "Bristol Myers Squibb"
+  },
+  {
+    "ticker": "BNY",
+    "name": "BNY Mellon"
+  },
+  {
+    "ticker": "BR",
+    "name": "Broadridge Financial Solutions"
+  },
+  {
+    "ticker": "BRO",
+    "name": "Brown & Brown"
+  },
+  {
+    "ticker": "BX",
+    "name": "Blackstone Inc."
+  },
+  {
+    "ticker": "BXP",
+    "name": "BXP, Inc."
+  },
+  {
+    "ticker": "CAH",
+    "name": "Cardinal Health"
+  },
+  {
+    "ticker": "CARR",
+    "name": "Carrier Global"
+  },
+  {
+    "ticker": "CASY",
+    "name": "Casey's"
+  },
+  {
+    "ticker": "CB",
+    "name": "Chubb Limited"
+  },
+  {
+    "ticker": "CBOE",
+    "name": "Cboe Global Markets"
+  },
+  {
+    "ticker": "CBRE",
+    "name": "CBRE Group"
+  },
+  {
+    "ticker": "CCI",
+    "name": "Crown Castle"
+  },
+  {
+    "ticker": "CCL",
+    "name": "Carnival Corporation"
+  },
+  {
+    "ticker": "CDNS",
+    "name": "Cadence Design Systems"
+  },
+  {
+    "ticker": "CDW",
+    "name": "CDW Corporation"
+  },
+  {
+    "ticker": "CEG",
+    "name": "Constellation Energy"
+  },
+  {
+    "ticker": "CF",
+    "name": "CF Industries"
+  },
+  {
+    "ticker": "CFG",
+    "name": "Citizens Financial Group"
+  },
+  {
+    "ticker": "CHD",
+    "name": "Church & Dwight"
+  },
+  {
+    "ticker": "CHRW",
+    "name": "C.H. Robinson"
+  },
+  {
+    "ticker": "CHTR",
+    "name": "Charter Communications"
+  },
+  {
+    "ticker": "CI",
+    "name": "Cigna"
+  },
+  {
+    "ticker": "CIEN",
+    "name": "Ciena"
+  },
+  {
+    "ticker": "CINF",
+    "name": "Cincinnati Financial"
+  },
+  {
+    "ticker": "CL",
+    "name": "Colgate-Palmolive"
+  },
+  {
+    "ticker": "CLX",
+    "name": "Clorox"
+  },
+  {
+    "ticker": "CMCSA",
+    "name": "Comcast"
+  },
+  {
+    "ticker": "CME",
+    "name": "CME Group"
+  },
+  {
+    "ticker": "CMG",
+    "name": "Chipotle Mexican Grill"
+  },
+  {
+    "ticker": "CMI",
+    "name": "Cummins"
+  },
+  {
+    "ticker": "CMS",
+    "name": "CMS Energy"
+  },
+  {
+    "ticker": "CNC",
+    "name": "Centene Corporation"
+  },
+  {
+    "ticker": "CNP",
+    "name": "CenterPoint Energy"
+  },
+  {
+    "ticker": "COF",
+    "name": "Capital One"
+  },
+  {
+    "ticker": "COHR",
+    "name": "Coherent Corp."
+  },
+  {
+    "ticker": "COIN",
+    "name": "Coinbase"
+  },
+  {
+    "ticker": "COO",
+    "name": "Cooper Companies (The)"
+  },
+  {
+    "ticker": "COP",
+    "name": "ConocoPhillips"
+  },
+  {
+    "ticker": "COR",
+    "name": "Cencora"
+  },
+  {
+    "ticker": "CPAY",
+    "name": "Corpay"
+  },
+  {
+    "ticker": "CPRT",
+    "name": "Copart"
+  },
+  {
+    "ticker": "CPT",
+    "name": "Camden Property Trust"
+  },
+  {
+    "ticker": "CRH",
+    "name": "CRH plc"
+  },
+  {
+    "ticker": "CRL",
+    "name": "Charles River Laboratories"
+  },
+  {
+    "ticker": "CRWD",
+    "name": "CrowdStrike"
+  },
+  {
+    "ticker": "CSGP",
+    "name": "CoStar Group"
+  },
+  {
+    "ticker": "CSX",
+    "name": "CSX Corporation"
+  },
+  {
+    "ticker": "CTAS",
+    "name": "Cintas"
+  },
+  {
+    "ticker": "CTSH",
+    "name": "Cognizant"
+  },
+  {
+    "ticker": "CTVA",
+    "name": "Corteva"
+  },
+  {
+    "ticker": "CVNA",
+    "name": "Carvana"
+  },
+  {
+    "ticker": "CVS",
+    "name": "CVS Health"
+  },
+  {
+    "ticker": "D",
+    "name": "Dominion Energy"
+  },
+  {
+    "ticker": "DAL",
+    "name": "Delta Air Lines"
+  },
+  {
+    "ticker": "DASH",
+    "name": "DoorDash"
+  },
+  {
+    "ticker": "DD",
+    "name": "DuPont"
+  },
+  {
+    "ticker": "DDOG",
+    "name": "Datadog"
+  },
+  {
+    "ticker": "DE",
+    "name": "Deere & Company"
+  },
+  {
+    "ticker": "DECK",
+    "name": "Deckers Brands"
+  },
+  {
+    "ticker": "DELL",
+    "name": "Dell Technologies"
+  },
+  {
+    "ticker": "DG",
+    "name": "Dollar General"
+  },
+  {
+    "ticker": "DGX",
+    "name": "Quest Diagnostics"
+  },
+  {
+    "ticker": "DHI",
+    "name": "D. R. Horton"
+  },
+  {
+    "ticker": "DHR",
+    "name": "Danaher Corporation"
+  },
+  {
+    "ticker": "DLR",
+    "name": "Digital Realty"
+  },
+  {
+    "ticker": "DLTR",
+    "name": "Dollar Tree"
+  },
+  {
+    "ticker": "DOC",
+    "name": "Healthpeak Properties"
+  },
+  {
+    "ticker": "DOV",
+    "name": "Dover Corporation"
+  },
+  {
+    "ticker": "DOW",
+    "name": "Dow Inc."
+  },
+  {
+    "ticker": "DPZ",
+    "name": "Domino's"
+  },
+  {
+    "ticker": "DRI",
+    "name": "Darden Restaurants"
+  },
+  {
+    "ticker": "DTE",
+    "name": "DTE Energy"
+  },
+  {
+    "ticker": "DUK",
+    "name": "Duke Energy"
+  },
+  {
+    "ticker": "DVA",
+    "name": "DaVita"
+  },
+  {
+    "ticker": "DVN",
+    "name": "Devon Energy"
+  },
+  {
+    "ticker": "DXCM",
+    "name": "Dexcom"
+  },
+  {
+    "ticker": "EA",
+    "name": "Electronic Arts"
+  },
+  {
+    "ticker": "EBAY",
+    "name": "eBay Inc."
+  },
+  {
+    "ticker": "ECHO",
+    "name": "EchoStar"
+  },
+  {
+    "ticker": "ECL",
+    "name": "Ecolab"
+  },
+  {
+    "ticker": "ED",
+    "name": "Consolidated Edison"
+  },
+  {
+    "ticker": "EFX",
+    "name": "Equifax"
+  },
+  {
+    "ticker": "EG",
+    "name": "Everest Group"
+  },
+  {
+    "ticker": "EIX",
+    "name": "Edison International"
+  },
+  {
+    "ticker": "EL",
+    "name": "Estée Lauder Companies (The)"
+  },
+  {
+    "ticker": "ELV",
+    "name": "Elevance Health"
+  },
+  {
+    "ticker": "EME",
+    "name": "Emcor"
+  },
+  {
+    "ticker": "EMR",
+    "name": "Emerson Electric"
+  },
+  {
+    "ticker": "EOG",
+    "name": "EOG Resources"
+  },
+  {
+    "ticker": "EQIX",
+    "name": "Equinix"
+  },
+  {
+    "ticker": "EQR",
+    "name": "Equity Residential"
+  },
+  {
+    "ticker": "EQT",
+    "name": "EQT Corporation"
+  },
+  {
+    "ticker": "ERIE",
+    "name": "Erie Indemnity"
+  },
+  {
+    "ticker": "ES",
+    "name": "Eversource Energy"
+  },
+  {
+    "ticker": "ESS",
+    "name": "Essex Property Trust"
+  },
+  {
+    "ticker": "ETN",
+    "name": "Eaton Corporation"
+  },
+  {
+    "ticker": "ETR",
+    "name": "Entergy"
+  },
+  {
+    "ticker": "EVRG",
+    "name": "Evergy"
+  },
+  {
+    "ticker": "EW",
+    "name": "Edwards Lifesciences"
+  },
+  {
+    "ticker": "EXC",
+    "name": "Exelon"
+  },
+  {
+    "ticker": "EXE",
+    "name": "Expand Energy"
+  },
+  {
+    "ticker": "EXPD",
+    "name": "Expeditors International"
+  },
+  {
+    "ticker": "EXPE",
+    "name": "Expedia Group"
+  },
+  {
+    "ticker": "EXR",
+    "name": "Extra Space Storage"
+  },
+  {
+    "ticker": "F",
+    "name": "Ford Motor Company"
+  },
+  {
+    "ticker": "FANG",
+    "name": "Diamondback Energy"
+  },
+  {
+    "ticker": "FAST",
+    "name": "Fastenal"
+  },
+  {
+    "ticker": "FCX",
+    "name": "Freeport-McMoRan"
+  },
+  {
+    "ticker": "FDS",
+    "name": "FactSet"
+  },
+  {
+    "ticker": "FDX",
+    "name": "FedEx"
+  },
+  {
+    "ticker": "FDXF",
+    "name": "FedEx Freight"
+  },
+  {
+    "ticker": "FE",
+    "name": "FirstEnergy"
+  },
+  {
+    "ticker": "FFIV",
+    "name": "F5, Inc."
+  },
+  {
+    "ticker": "FICO",
+    "name": "Fair Isaac"
+  },
+  {
+    "ticker": "FIS",
+    "name": "Fidelity National Information Services"
+  },
+  {
+    "ticker": "FISV",
+    "name": "Fiserv"
+  },
+  {
+    "ticker": "FITB",
+    "name": "Fifth Third Bancorp"
+  },
+  {
+    "ticker": "FIX",
+    "name": "Comfort Systems USA"
+  },
+  {
+    "ticker": "FLEX",
+    "name": "Flex Ltd."
+  },
+  {
+    "ticker": "FOX",
+    "name": "Fox Corporation (Class B)"
+  },
+  {
+    "ticker": "FOXA",
+    "name": "Fox Corporation (Class A)"
+  },
+  {
+    "ticker": "FRT",
+    "name": "Federal Realty Investment Trust"
+  },
+  {
+    "ticker": "FSLR",
+    "name": "First Solar"
+  },
+  {
+    "ticker": "FTNT",
+    "name": "Fortinet"
+  },
+  {
+    "ticker": "FTV",
+    "name": "Fortive"
+  },
+  {
+    "ticker": "GD",
+    "name": "General Dynamics"
+  },
+  {
+    "ticker": "GDDY",
+    "name": "GoDaddy"
+  },
+  {
+    "ticker": "GEHC",
+    "name": "GE HealthCare"
+  },
+  {
+    "ticker": "GEN",
+    "name": "Gen Digital"
+  },
+  {
+    "ticker": "GEV",
+    "name": "GE Vernova"
+  },
+  {
+    "ticker": "GILD",
+    "name": "Gilead Sciences"
+  },
+  {
+    "ticker": "GIS",
+    "name": "General Mills"
+  },
+  {
+    "ticker": "GL",
+    "name": "Globe Life"
+  },
+  {
+    "ticker": "GLW",
+    "name": "Corning Inc."
+  },
+  {
+    "ticker": "GM",
+    "name": "General Motors"
+  },
+  {
+    "ticker": "GNRC",
+    "name": "Generac"
+  },
+  {
+    "ticker": "GPC",
+    "name": "Genuine Parts Company"
+  },
+  {
+    "ticker": "GPN",
+    "name": "Global Payments"
+  },
+  {
+    "ticker": "GRMN",
+    "name": "Garmin"
+  },
+  {
+    "ticker": "GWW",
+    "name": "W. W. Grainger"
+  },
+  {
+    "ticker": "HAL",
+    "name": "Halliburton"
+  },
+  {
+    "ticker": "HAS",
+    "name": "Hasbro"
+  },
+  {
+    "ticker": "HBAN",
+    "name": "Huntington Bancshares"
+  },
+  {
+    "ticker": "HCA",
+    "name": "HCA Healthcare"
+  },
+  {
+    "ticker": "HIG",
+    "name": "Hartford (The)"
+  },
+  {
+    "ticker": "HII",
+    "name": "Huntington Ingalls Industries"
+  },
+  {
+    "ticker": "HLT",
+    "name": "Hilton Worldwide"
+  },
+  {
+    "ticker": "HON",
+    "name": "Honeywell Technologies"
+  },
+  {
+    "ticker": "HONA",
+    "name": "Honeywell Aerospace"
+  },
+  {
+    "ticker": "HOOD",
+    "name": "Robinhood Markets"
+  },
+  {
+    "ticker": "HPE",
+    "name": "Hewlett Packard Enterprise"
+  },
+  {
+    "ticker": "HPQ",
+    "name": "HP Inc."
+  },
+  {
+    "ticker": "HRL",
+    "name": "Hormel Foods"
+  },
+  {
+    "ticker": "HSIC",
+    "name": "Henry Schein"
+  },
+  {
+    "ticker": "HST",
+    "name": "Host Hotels & Resorts"
+  },
+  {
+    "ticker": "HSY",
+    "name": "Hershey Company (The)"
+  },
+  {
+    "ticker": "HUBB",
+    "name": "Hubbell Incorporated"
+  },
+  {
+    "ticker": "HUM",
+    "name": "Humana"
+  },
+  {
+    "ticker": "HWM",
+    "name": "Howmet Aerospace"
+  },
+  {
+    "ticker": "IBKR",
+    "name": "Interactive Brokers"
+  },
+  {
+    "ticker": "ICE",
+    "name": "Intercontinental Exchange"
+  },
+  {
+    "ticker": "IDXX",
+    "name": "Idexx Laboratories"
+  },
+  {
+    "ticker": "IEX",
+    "name": "IDEX Corporation"
+  },
+  {
+    "ticker": "IFF",
+    "name": "International Flavors & Fragrances"
+  },
+  {
+    "ticker": "INCY",
+    "name": "Incyte"
+  },
+  {
+    "ticker": "INTC",
+    "name": "Intel"
+  },
+  {
+    "ticker": "INVH",
+    "name": "Invitation Homes"
+  },
+  {
+    "ticker": "IP",
+    "name": "International Paper"
+  },
+  {
+    "ticker": "IQV",
+    "name": "IQVIA"
+  },
+  {
+    "ticker": "IR",
+    "name": "Ingersoll Rand"
+  },
+  {
+    "ticker": "IRM",
+    "name": "Iron Mountain"
+  },
+  {
+    "ticker": "ISRG",
+    "name": "Intuitive Surgical"
+  },
+  {
+    "ticker": "IT",
+    "name": "Gartner"
+  },
+  {
+    "ticker": "ITW",
+    "name": "Illinois Tool Works"
+  },
+  {
+    "ticker": "IVZ",
+    "name": "Invesco"
+  },
+  {
+    "ticker": "J",
+    "name": "Jacobs Solutions"
+  },
+  {
+    "ticker": "JBHT",
+    "name": "J.B. Hunt"
+  },
+  {
+    "ticker": "JBL",
+    "name": "Jabil"
+  },
+  {
+    "ticker": "JCI",
+    "name": "Johnson Controls"
+  },
+  {
+    "ticker": "JKHY",
+    "name": "Jack Henry & Associates"
+  },
+  {
+    "ticker": "KDP",
+    "name": "Keurig Dr Pepper"
+  },
+  {
+    "ticker": "KEY",
+    "name": "KeyCorp"
+  },
+  {
+    "ticker": "KEYS",
+    "name": "Keysight Technologies"
+  },
+  {
+    "ticker": "KHC",
+    "name": "Kraft Heinz"
+  },
+  {
+    "ticker": "KIM",
+    "name": "Kimco Realty"
+  },
+  {
+    "ticker": "KKR",
+    "name": "KKR & Co."
+  },
+  {
+    "ticker": "KLAC",
+    "name": "KLA Corporation"
+  },
+  {
+    "ticker": "KMB",
+    "name": "Kimberly-Clark"
+  },
+  {
+    "ticker": "KMI",
+    "name": "Kinder Morgan"
+  },
+  {
+    "ticker": "KR",
+    "name": "Kroger"
+  },
+  {
+    "ticker": "KVUE",
+    "name": "Kenvue"
+  },
+  {
+    "ticker": "L",
+    "name": "Loews Corporation"
+  },
+  {
+    "ticker": "LDOS",
+    "name": "Leidos"
+  },
+  {
+    "ticker": "LEN",
+    "name": "Lennar"
+  },
+  {
+    "ticker": "LH",
+    "name": "Labcorp"
+  },
+  {
+    "ticker": "LHX",
+    "name": "L3Harris"
+  },
+  {
+    "ticker": "LII",
+    "name": "Lennox International"
+  },
+  {
+    "ticker": "LITE",
+    "name": "Lumentum"
+  },
+  {
+    "ticker": "LMT",
+    "name": "Lockheed Martin"
+  },
+  {
+    "ticker": "LNT",
+    "name": "Alliant Energy"
+  },
+  {
+    "ticker": "LOW",
+    "name": "Lowe's"
+  },
+  {
+    "ticker": "LRCX",
+    "name": "Lam Research"
+  },
+  {
+    "ticker": "LULU",
+    "name": "Lululemon Athletica"
+  },
+  {
+    "ticker": "LUV",
+    "name": "Southwest Airlines"
+  },
+  {
+    "ticker": "LVS",
+    "name": "Las Vegas Sands"
+  },
+  {
+    "ticker": "LYB",
+    "name": "LyondellBasell"
+  },
+  {
+    "ticker": "LYV",
+    "name": "Live Nation Entertainment"
+  },
+  {
+    "ticker": "MAA",
+    "name": "Mid-America Apartment Communities"
+  },
+  {
+    "ticker": "MAR",
+    "name": "Marriott International"
+  },
+  {
+    "ticker": "MAS",
+    "name": "Masco"
+  },
+  {
+    "ticker": "MCHP",
+    "name": "Microchip Technology"
+  },
+  {
+    "ticker": "MCK",
+    "name": "McKesson Corporation"
+  },
+  {
+    "ticker": "MCO",
+    "name": "Moody's Corporation"
+  },
+  {
+    "ticker": "MDLZ",
+    "name": "Mondelez International"
+  },
+  {
+    "ticker": "MDT",
+    "name": "Medtronic"
+  },
+  {
+    "ticker": "MET",
+    "name": "MetLife"
+  },
+  {
+    "ticker": "MGM",
+    "name": "MGM Resorts"
+  },
+  {
+    "ticker": "MKC",
+    "name": "McCormick & Company"
+  },
+  {
+    "ticker": "MLM",
+    "name": "Martin Marietta Materials"
+  },
+  {
+    "ticker": "MMM",
+    "name": "3M"
+  },
+  {
+    "ticker": "MNST",
+    "name": "Monster Beverage"
+  },
+  {
+    "ticker": "MO",
+    "name": "Altria"
+  },
+  {
+    "ticker": "MOS",
+    "name": "Mosaic Company (The)"
+  },
+  {
+    "ticker": "MPC",
+    "name": "Marathon Petroleum"
+  },
+  {
+    "ticker": "MPWR",
+    "name": "Monolithic Power Systems"
+  },
+  {
+    "ticker": "MRNA",
+    "name": "Moderna"
+  },
+  {
+    "ticker": "MRSH",
+    "name": "Marsh McLennan"
+  },
+  {
+    "ticker": "MRVL",
+    "name": "Marvell Technology"
+  },
+  {
+    "ticker": "MSCI",
+    "name": "MSCI Inc."
+  },
+  {
+    "ticker": "MSI",
+    "name": "Motorola Solutions"
+  },
+  {
+    "ticker": "MTB",
+    "name": "M&T Bank"
+  },
+  {
+    "ticker": "MTD",
+    "name": "Mettler Toledo"
+  },
+  {
+    "ticker": "MU",
+    "name": "Micron Technology"
+  },
+  {
+    "ticker": "NCLH",
+    "name": "Norwegian Cruise Line Holdings"
+  },
+  {
+    "ticker": "NDAQ",
+    "name": "Nasdaq, Inc."
+  },
+  {
+    "ticker": "NDSN",
+    "name": "Nordson Corporation"
+  },
+  {
+    "ticker": "NEM",
+    "name": "Newmont"
+  },
+  {
+    "ticker": "NI",
+    "name": "NiSource"
+  },
+  {
+    "ticker": "NKE",
+    "name": "Nike, Inc."
+  },
+  {
+    "ticker": "NOC",
+    "name": "Northrop Grumman"
+  },
+  {
+    "ticker": "NOW",
+    "name": "ServiceNow"
+  },
+  {
+    "ticker": "NRG",
+    "name": "NRG Energy"
+  },
+  {
+    "ticker": "NSC",
+    "name": "Norfolk Southern"
+  },
+  {
+    "ticker": "NTAP",
+    "name": "NetApp"
+  },
+  {
+    "ticker": "NTRS",
+    "name": "Northern Trust"
+  },
+  {
+    "ticker": "NUE",
+    "name": "Nucor"
+  },
+  {
+    "ticker": "NVR",
+    "name": "NVR, Inc."
+  },
+  {
+    "ticker": "NWS",
+    "name": "News Corp (Class B)"
+  },
+  {
+    "ticker": "NWSA",
+    "name": "News Corp (Class A)"
+  },
+  {
+    "ticker": "NXPI",
+    "name": "NXP Semiconductors"
+  },
+  {
+    "ticker": "O",
+    "name": "Realty Income"
+  },
+  {
+    "ticker": "ODFL",
+    "name": "Old Dominion"
+  },
+  {
+    "ticker": "OKE",
+    "name": "Oneok"
+  },
+  {
+    "ticker": "OMC",
+    "name": "Omnicom Group"
+  },
+  {
+    "ticker": "ON",
+    "name": "ON Semiconductor"
+  },
+  {
+    "ticker": "ORLY",
+    "name": "O’Reilly Automotive"
+  },
+  {
+    "ticker": "OTIS",
+    "name": "Otis Worldwide"
+  },
+  {
+    "ticker": "OXY",
+    "name": "Occidental Petroleum"
+  },
+  {
+    "ticker": "PANW",
+    "name": "Palo Alto Networks"
+  },
+  {
+    "ticker": "PAYX",
+    "name": "Paychex"
+  },
+  {
+    "ticker": "PCAR",
+    "name": "Paccar"
+  },
+  {
+    "ticker": "PCG",
+    "name": "PG&E Corporation"
+  },
+  {
+    "ticker": "PEG",
+    "name": "Public Service Enterprise Group"
+  },
+  {
+    "ticker": "PFE",
+    "name": "Pfizer"
+  },
+  {
+    "ticker": "PFG",
+    "name": "Principal Financial Group"
+  },
+  {
+    "ticker": "PGR",
+    "name": "Progressive Corporation"
+  },
+  {
+    "ticker": "PH",
+    "name": "Parker Hannifin"
+  },
+  {
+    "ticker": "PHM",
+    "name": "PulteGroup"
+  },
+  {
+    "ticker": "PKG",
+    "name": "Packaging Corporation of America"
+  },
+  {
+    "ticker": "PLD",
+    "name": "Prologis"
+  },
+  {
+    "ticker": "PNC",
+    "name": "PNC Financial Services"
+  },
+  {
+    "ticker": "PNR",
+    "name": "Pentair"
+  },
+  {
+    "ticker": "PNW",
+    "name": "Pinnacle West Capital"
+  },
+  {
+    "ticker": "PODD",
+    "name": "Insulet Corporation"
+  },
+  {
+    "ticker": "PPG",
+    "name": "PPG Industries"
+  },
+  {
+    "ticker": "PPL",
+    "name": "PPL Corporation"
+  },
+  {
+    "ticker": "PRU",
+    "name": "Prudential Financial"
+  },
+  {
+    "ticker": "PSA",
+    "name": "Public Storage"
+  },
+  {
+    "ticker": "PSKY",
+    "name": "Paramount Skydance Corporation"
+  },
+  {
+    "ticker": "PSX",
+    "name": "Phillips 66"
+  },
+  {
+    "ticker": "PTC",
+    "name": "PTC Inc."
+  },
+  {
+    "ticker": "PWR",
+    "name": "Quanta Services"
+  },
+  {
+    "ticker": "PYPL",
+    "name": "PayPal"
+  },
+  {
+    "ticker": "Q",
+    "name": "Qnity Electronics"
+  },
+  {
+    "ticker": "RCL",
+    "name": "Royal Caribbean Group"
+  },
+  {
+    "ticker": "REG",
+    "name": "Regency Centers"
+  },
+  {
+    "ticker": "REGN",
+    "name": "Regeneron Pharmaceuticals"
+  },
+  {
+    "ticker": "RF",
+    "name": "Regions Financial Corporation"
+  },
+  {
+    "ticker": "RJF",
+    "name": "Raymond James Financial"
+  },
+  {
+    "ticker": "RL",
+    "name": "Ralph Lauren Corporation"
+  },
+  {
+    "ticker": "RMD",
+    "name": "ResMed"
+  },
+  {
+    "ticker": "ROK",
+    "name": "Rockwell Automation"
+  },
+  {
+    "ticker": "ROL",
+    "name": "Rollins, Inc."
+  },
+  {
+    "ticker": "ROP",
+    "name": "Roper Technologies"
+  },
+  {
+    "ticker": "ROST",
+    "name": "Ross Stores"
+  },
+  {
+    "ticker": "RSG",
+    "name": "Republic Services"
+  },
+  {
+    "ticker": "RVTY",
+    "name": "Revvity"
+  },
+  {
+    "ticker": "SBAC",
+    "name": "SBA Communications"
+  },
+  {
+    "ticker": "SBUX",
+    "name": "Starbucks"
+  },
+  {
+    "ticker": "SHW",
+    "name": "Sherwin-Williams"
+  },
+  {
+    "ticker": "SJM",
+    "name": "J.M. Smucker Company (The)"
+  },
+  {
+    "ticker": "SLB",
+    "name": "Schlumberger"
+  },
+  {
+    "ticker": "SMCI",
+    "name": "Supermicro"
+  },
+  {
+    "ticker": "SNA",
+    "name": "Snap-on"
+  },
+  {
+    "ticker": "SNDK",
+    "name": "Sandisk"
+  },
+  {
+    "ticker": "SNPS",
+    "name": "Synopsys"
+  },
+  {
+    "ticker": "SO",
+    "name": "Southern Company"
+  },
+  {
+    "ticker": "SOLV",
+    "name": "Solventum"
+  },
+  {
+    "ticker": "SPG",
+    "name": "Simon Property Group"
+  },
+  {
+    "ticker": "SRE",
+    "name": "Sempra"
+  },
+  {
+    "ticker": "STE",
+    "name": "Steris"
+  },
+  {
+    "ticker": "STLD",
+    "name": "Steel Dynamics"
+  },
+  {
+    "ticker": "STT",
+    "name": "State Street Corporation"
+  },
+  {
+    "ticker": "STX",
+    "name": "Seagate Technology"
+  },
+  {
+    "ticker": "STZ",
+    "name": "Constellation Brands"
+  },
+  {
+    "ticker": "SW",
+    "name": "Smurfit Westrock"
+  },
+  {
+    "ticker": "SWK",
+    "name": "Stanley Black & Decker"
+  },
+  {
+    "ticker": "SWKS",
+    "name": "Skyworks Solutions"
+  },
+  {
+    "ticker": "SYF",
+    "name": "Synchrony Financial"
+  },
+  {
+    "ticker": "SYK",
+    "name": "Stryker Corporation"
+  },
+  {
+    "ticker": "SYY",
+    "name": "Sysco"
+  },
+  {
+    "ticker": "TAP",
+    "name": "Molson Coors Beverage Company"
+  },
+  {
+    "ticker": "TDG",
+    "name": "TransDigm Group"
+  },
+  {
+    "ticker": "TDY",
+    "name": "Teledyne Technologies"
+  },
+  {
+    "ticker": "TECH",
+    "name": "Bio-Techne"
+  },
+  {
+    "ticker": "TEL",
+    "name": "TE Connectivity"
+  },
+  {
+    "ticker": "TER",
+    "name": "Teradyne"
+  },
+  {
+    "ticker": "TFC",
+    "name": "Truist Financial"
+  },
+  {
+    "ticker": "TGT",
+    "name": "Target Corporation"
+  },
+  {
+    "ticker": "TKO",
+    "name": "TKO Group Holdings"
+  },
+  {
+    "ticker": "TMUS",
+    "name": "T-Mobile US"
+  },
+  {
+    "ticker": "TPL",
+    "name": "Texas Pacific Land Corporation"
+  },
+  {
+    "ticker": "TPR",
+    "name": "Tapestry, Inc."
+  },
+  {
+    "ticker": "TRGP",
+    "name": "Targa Resources"
+  },
+  {
+    "ticker": "TRMB",
+    "name": "Trimble Inc."
+  },
+  {
+    "ticker": "TROW",
+    "name": "T. Rowe Price"
+  },
+  {
+    "ticker": "TRV",
+    "name": "Travelers Companies (The)"
+  },
+  {
+    "ticker": "TSCO",
+    "name": "Tractor Supply"
+  },
+  {
+    "ticker": "TSN",
+    "name": "Tyson Foods"
+  },
+  {
+    "ticker": "TT",
+    "name": "Trane Technologies"
+  },
+  {
+    "ticker": "TTD",
+    "name": "Trade Desk (The)"
+  },
+  {
+    "ticker": "TTWO",
+    "name": "Take-Two Interactive"
+  },
+  {
+    "ticker": "TXT",
+    "name": "Textron"
+  },
+  {
+    "ticker": "TYL",
+    "name": "Tyler Technologies"
+  },
+  {
+    "ticker": "UAL",
+    "name": "United Airlines Holdings"
+  },
+  {
+    "ticker": "UDR",
+    "name": "UDR, Inc."
+  },
+  {
+    "ticker": "UHS",
+    "name": "Universal Health Services"
+  },
+  {
+    "ticker": "ULTA",
+    "name": "Ulta Beauty"
+  },
+  {
+    "ticker": "UNP",
+    "name": "Union Pacific Corporation"
+  },
+  {
+    "ticker": "UPS",
+    "name": "United Parcel Service"
+  },
+  {
+    "ticker": "URI",
+    "name": "United Rentals"
+  },
+  {
+    "ticker": "USB",
+    "name": "U.S. Bancorp"
+  },
+  {
+    "ticker": "VEEV",
+    "name": "Veeva Systems"
+  },
+  {
+    "ticker": "VICI",
+    "name": "Vici Properties"
+  },
+  {
+    "ticker": "VLO",
+    "name": "Valero Energy"
+  },
+  {
+    "ticker": "VLTO",
+    "name": "Veralto"
+  },
+  {
+    "ticker": "VMC",
+    "name": "Vulcan Materials Company"
+  },
+  {
+    "ticker": "VRSK",
+    "name": "Verisk Analytics"
+  },
+  {
+    "ticker": "VRSN",
+    "name": "Verisign"
+  },
+  {
+    "ticker": "VRT",
+    "name": "Vertiv"
+  },
+  {
+    "ticker": "VRTX",
+    "name": "Vertex Pharmaceuticals"
+  },
+  {
+    "ticker": "VST",
+    "name": "Vistra Corp."
+  },
+  {
+    "ticker": "VTR",
+    "name": "Ventas"
+  },
+  {
+    "ticker": "VTRS",
+    "name": "Viatris"
+  },
+  {
+    "ticker": "WAB",
+    "name": "Wabtec"
+  },
+  {
+    "ticker": "WAT",
+    "name": "Waters Corporation"
+  },
+  {
+    "ticker": "WBD",
+    "name": "Warner Bros. Discovery"
+  },
+  {
+    "ticker": "WDAY",
+    "name": "Workday, Inc."
+  },
+  {
+    "ticker": "WDC",
+    "name": "Western Digital"
+  },
+  {
+    "ticker": "WEC",
+    "name": "WEC Energy Group"
+  },
+  {
+    "ticker": "WELL",
+    "name": "Welltower"
+  },
+  {
+    "ticker": "WM",
+    "name": "Waste Management"
+  },
+  {
+    "ticker": "WMB",
+    "name": "Williams Companies"
+  },
+  {
+    "ticker": "WRB",
+    "name": "W. R. Berkley Corporation"
+  },
+  {
+    "ticker": "WSM",
+    "name": "Williams-Sonoma, Inc."
+  },
+  {
+    "ticker": "WST",
+    "name": "West Pharmaceutical Services"
+  },
+  {
+    "ticker": "WTW",
+    "name": "Willis Towers Watson"
+  },
+  {
+    "ticker": "WY",
+    "name": "Weyerhaeuser"
+  },
+  {
+    "ticker": "WYNN",
+    "name": "Wynn Resorts"
+  },
+  {
+    "ticker": "XEL",
+    "name": "Xcel Energy"
+  },
+  {
+    "ticker": "XYL",
+    "name": "Xylem Inc."
+  },
+  {
+    "ticker": "XYZ",
+    "name": "Block, Inc."
+  },
+  {
+    "ticker": "YUM",
+    "name": "Yum! Brands"
+  },
+  {
+    "ticker": "ZBH",
+    "name": "Zimmer Biomet"
+  },
+  {
+    "ticker": "ZBRA",
+    "name": "Zebra Technologies"
+  },
+  {
+    "ticker": "ZTS",
+    "name": "Zoetis"
+  }
+]
