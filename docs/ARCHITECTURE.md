@@ -303,3 +303,60 @@ session topology including the retry loop (`api/api.test.ts`), search
 ranking, DuckDB downsampling on generated bars, Finnhub/Stooq quote message
 shaping (`quotes/quotes.test.ts`), and the briefs store round-trip against
 in-memory DuckDB (`store/briefs.test.ts`).
+
+## Milestone 5 — React dashboard (research view + live quotes)
+
+`packages/web` — Vite + React 19 + TanStack Query + Recharts, no UI library.
+`npm run dev` at the root runs server (5174) + web (5173) concurrently; Vite
+proxies `/api` and `/ws` (with `ws: true`) to the server, so the browser talks
+to one origin.
+
+**Styling:** a single hand-written `src/styles.css` — dark financial-terminal
+aesthetic (deep blue-black chrome, amber/green/red signal colors, faint
+blueprint grid, mono data typography + an editorial serif for the brief prose).
+Fonts via Google Fonts in `index.html` (Martian Mono / Spline Sans Mono /
+Newsreader).
+
+**Data layer (`src/lib/`, `src/hooks/`):**
+
+- `lib/sse.ts` — fetch-based SSE parser. `EventSource` is GET-only and the
+  research endpoint is `POST`, so `streamSse(url, body, signal)` POSTs with
+  `fetch` and incrementally parses `text/event-stream` frames off the
+  `ReadableStream`, yielding `{ event, data }` messages. Aborting the signal
+  cancels the server-side pipeline run.
+- `hooks/useResearch.ts` — one research run as a state machine
+  (`idle → streaming → done|error`): folds `progress` events into a per-node
+  timeline (started/finished/retrying, cumulative `evidenceAdded`, latest
+  detail) and captures the terminal `brief` (+ full evidence pool) or `error`.
+- `hooks/useQuotes.ts` — ONE native WebSocket to `/ws/quotes` for the whole
+  dashboard: diffs subscribe/unsubscribe as the watchlist changes, reconnects
+  with capped exponential backoff (resubscribing on reconnect), tracks each
+  ticker's previous price to drive up/down tick flashes.
+- `lib/api.ts` + TanStack Query — typed REST calls (`/api/tickers`,
+  `/api/prices`) with zod validation of responses via `@marketmind/shared`.
+
+**Components (`src/components/`):**
+
+- `TickerSearch` — debounced (200ms) search over `/api/tickers?q=` with
+  keyboard navigation; selecting a result focuses the ticker AND kicks off a
+  research run.
+- `QuoteStrip` — one tile per watched ticker (selected + defaults, max 6);
+  prices flash green/red per tick, show source (stooq/finnhub) + tick time.
+- `PricePanel` — Recharts area chart over `/api/prices/:ticker` with a
+  1M/6M/1Y/5Y/MAX range switcher, OHLCV tooltip, and range change badge.
+- `PipelinePanel` — run controls (optional question) + the live node timeline
+  (queued/running/done/retrying + per-node evidence counts) mirroring the
+  LangGraph topology. A terminal `ANTHROPIC_API_KEY` error renders a friendly
+  setup callout showing exactly what to put in `.env`; other errors render an
+  error box.
+- `BriefView` — thesis, verdict badge with confidence meter, key risks, and
+  the claims table where each row expands into footnotes: EDGAR filings and
+  news articles link out, technicals show the exact runnable DuckDB SQL +
+  date range. A collapsible appendix lists the full evidence pool.
+
+**Verified live (2026-07-16, keyless, via Playwright — see
+`scripts/verify-dashboard.mjs` and `docs/screenshots/`):** real Stooq quotes
+in the strip (AAPL 328.11, MSFT 398.18, NVDA 210.22, TSLA 392.38, SPY 752.78),
+ws status "live", AAPL 1Y chart from 251 real DuckDB bars, search "apple" →
+AAPL kicked off an SSE run that streamed router done → technicals done
+(+8 evidence) → fundamentals/news running → missing-key setup callout.
