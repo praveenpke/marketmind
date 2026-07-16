@@ -1313,3 +1313,68 @@ code {
   gap: 16px;
   flex-wrap: wrap;
 }
+
+/* ---------- backtest ---------------------------------------- */
+
+.bt-panel {
+  margin-top: 20px;
+}
+
+.bt-window {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 720px) {
+  .bt-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.bt-metric {
+  background: var(--bg-panel);
+  padding: 14px 16px;
+}
+
+.bt-metric-k {
+  font-family: var(--display);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+
+.bt-metric-v {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+.bt-metric-v[data-dir="up"] {
+  color: var(--up);
+}
+.bt-metric-v[data-dir="down"] {
+  color: var(--down);
+}
+
+.bt-metric-base {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}

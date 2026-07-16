@@ -29,6 +29,18 @@ export const DEFAULT_DB_PATH = path.resolve(here, "../../../../data/marketmind.d
 /** Strict ticker shape — also what makes embedding the literal in SQL safe. */
 const TICKER_RE = /^[A-Z0-9.\-]{1,10}$/;
 
+/** Strict date shape — what makes embedding the as-of literal in SQL safe. */
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * WHERE fragment shared by every stat query. With `asOf` set, every query is
+ * hard-cut to bars on or before that date — the point-in-time discipline the
+ * backtest seeder relies on (a historical run must never see later prices).
+ */
+function pricesFilter(ticker: string, asOf: string | undefined): string {
+  return `ticker = '${ticker}'${asOf ? ` AND date <= DATE '${asOf}'` : ""}`;
+}
+
 const RETURN_WINDOWS: Record<ReturnWindow, string> = {
   "1m": "1 month",
   "6m": "6 months",
@@ -81,9 +93,13 @@ interface Overview {
   barCount: number;
 }
 
-async function fetchOverview(conn: DuckDBConnection, ticker: string): Promise<Overview> {
+async function fetchOverview(
+  conn: DuckDBConnection,
+  ticker: string,
+  where: string,
+): Promise<Overview> {
   const sql = `SELECT strftime(min(date), '%Y-%m-%d'), strftime(max(date), '%Y-%m-%d'), count(*)
-FROM prices WHERE ticker = '${ticker}'`;
+FROM prices WHERE ${where}`;
   const row = (await all(conn, sql))[0];
   const barCount = row ? num(row[2]) : 0;
   if (!row || barCount === 0) {
@@ -104,19 +120,19 @@ FROM prices WHERE ticker = '${ticker}'`;
 
 async function fetchReturn(
   conn: DuckDBConnection,
-  ticker: string,
+  where: string,
   window: ReturnWindow,
   overview: Overview,
 ): Promise<TechnicalsReport["returns"]["1m"]> {
   const sql = `WITH latest AS (
-  SELECT max(date) AS end_date FROM prices WHERE ticker = '${ticker}'
+  SELECT max(date) AS end_date FROM prices WHERE ${where}
 ),
 cur AS (
-  SELECT date, close FROM prices WHERE ticker = '${ticker}' ORDER BY date DESC LIMIT 1
+  SELECT date, close FROM prices WHERE ${where} ORDER BY date DESC LIMIT 1
 ),
 base AS (
   SELECT date, close FROM prices, latest
-  WHERE ticker = '${ticker}' AND date <= latest.end_date - INTERVAL '${RETURN_WINDOWS[window]}'
+  WHERE ${where} AND date <= latest.end_date - INTERVAL '${RETURN_WINDOWS[window]}'
   ORDER BY date DESC LIMIT 1
 )
 SELECT cur.close / base.close - 1,
@@ -134,11 +150,12 @@ FROM base, cur`;
 async function fetchMaxDrawdown(
   conn: DuckDBConnection,
   ticker: string,
+  where: string,
   overview: Overview,
 ): Promise<TechnicalsReport["maxDrawdown"]> {
   const sql = `WITH cm AS (
   SELECT date, close, max(close) OVER (ORDER BY date) AS peak
-  FROM prices WHERE ticker = '${ticker}'
+  FROM prices WHERE ${where}
 ),
 trough AS (
   SELECT date AS trough_date, close AS trough_close, peak, close / peak - 1 AS drawdown
@@ -167,13 +184,14 @@ FROM trough`;
 async function fetchWeek52(
   conn: DuckDBConnection,
   ticker: string,
+  where: string,
 ): Promise<TechnicalsReport["week52"]> {
   const sql = `WITH latest AS (
-  SELECT max(date) AS d FROM prices WHERE ticker = '${ticker}'
+  SELECT max(date) AS d FROM prices WHERE ${where}
 ),
 win AS (
   SELECT p.* FROM prices p, latest
-  WHERE p.ticker = '${ticker}' AND p.date > latest.d - INTERVAL '52 weeks'
+  WHERE ${where} AND p.date > latest.d - INTERVAL '52 weeks' AND p.date <= latest.d
 )
 SELECT max(high), min(low), arg_max(close, date),
        strftime(min(date), '%Y-%m-%d'), strftime(max(date), '%Y-%m-%d')
@@ -193,6 +211,7 @@ FROM win`;
 async function fetchSma(
   conn: DuckDBConnection,
   ticker: string,
+  where: string,
   overview: Overview,
 ): Promise<TechnicalsReport["sma"]> {
   const sql = `WITH sm AS (
@@ -200,7 +219,7 @@ async function fetchSma(
          avg(close) OVER (ORDER BY date ROWS BETWEEN 49 PRECEDING AND CURRENT ROW) AS sma50,
          avg(close) OVER (ORDER BY date ROWS BETWEEN 199 PRECEDING AND CURRENT ROW) AS sma200,
          row_number() OVER (ORDER BY date) AS rn
-  FROM prices WHERE ticker = '${ticker}'
+  FROM prices WHERE ${where}
 ),
 valid AS (
   SELECT date, sign(sma50 - sma200) AS s FROM sm WHERE rn >= 200
@@ -237,11 +256,12 @@ FROM last_row`;
 async function fetchVolatility(
   conn: DuckDBConnection,
   ticker: string,
+  where: string,
   overview: Overview,
 ): Promise<TechnicalsReport["volatility"]> {
   const sql = `WITH rets AS (
   SELECT date, ln(close / lag(close) OVER (ORDER BY date)) AS r
-  FROM prices WHERE ticker = '${ticker}'
+  FROM prices WHERE ${where}
 ),
 rolling AS (
   SELECT date,
@@ -273,10 +293,14 @@ FROM cur`;
 /**
  * Compute the full technicals report for a ticker. Throws with a clear
  * loading hint if the ticker has no rows in `prices`.
+ *
+ * `asOf` (YYYY-MM-DD) hard-cuts every query to bars on or before that date —
+ * the point-in-time mode used by the backtest seeder. Omitted = full history.
  */
 export async function computeTechnicals(
   conn: DuckDBConnection,
   rawTicker: string,
+  asOf?: string,
 ): Promise<TechnicalsReport> {
   const ticker = rawTicker.trim().toUpperCase();
   if (!TICKER_RE.test(ticker)) {
@@ -284,18 +308,22 @@ export async function computeTechnicals(
       `Invalid ticker "${rawTicker}" — expected 1-10 characters from A-Z, 0-9, "." or "-".`,
     );
   }
+  if (asOf !== undefined && !DATE_RE.test(asOf)) {
+    throw new Error(`Invalid as-of date "${asOf}" — expected YYYY-MM-DD.`);
+  }
 
-  const overview = await fetchOverview(conn, ticker);
+  const where = pricesFilter(ticker, asOf);
+  const overview = await fetchOverview(conn, ticker, where);
 
   const [ret1m, ret6m, ret1y, ret5y, maxDrawdown, week52, sma, volatility] = await Promise.all([
-    fetchReturn(conn, ticker, "1m", overview),
-    fetchReturn(conn, ticker, "6m", overview),
-    fetchReturn(conn, ticker, "1y", overview),
-    fetchReturn(conn, ticker, "5y", overview),
-    fetchMaxDrawdown(conn, ticker, overview),
-    fetchWeek52(conn, ticker),
-    fetchSma(conn, ticker, overview),
-    fetchVolatility(conn, ticker, overview),
+    fetchReturn(conn, where, "1m", overview),
+    fetchReturn(conn, where, "6m", overview),
+    fetchReturn(conn, where, "1y", overview),
+    fetchReturn(conn, where, "5y", overview),
+    fetchMaxDrawdown(conn, ticker, where, overview),
+    fetchWeek52(conn, ticker, where),
+    fetchSma(conn, ticker, where, overview),
+    fetchVolatility(conn, ticker, where, overview),
   ]);
 
   return TechnicalsReportSchema.parse({

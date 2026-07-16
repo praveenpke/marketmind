@@ -8,6 +8,8 @@
  *   GET  /api/prices/:ticker    — downsampled OHLCV history for charts.
  *   GET  /api/tickers?q=        — ticker search over the S&P 500 universe.
  *   GET  /api/briefs            — latest stored briefs (?ticker=&limit=).
+ *   GET  /api/backtest          — replay recommendations vs buy-and-hold SPY
+ *                                 (?strategy=sma-cross|briefs&tickers=&from=).
  *   POST /api/trade             — paper-trading market order at the latest
  *                                 live quote (400 on overspend/oversell).
  *   GET  /api/portfolio         — account snapshot + recent fills.
@@ -20,12 +22,14 @@ import cors from "cors";
 import express, { type Express, type Request, type Response } from "express";
 import type { DuckDBConnection } from "@duckdb/node-api";
 import {
+  BacktestStrategySchema,
   PriceRangeSchema,
   TickerSchema,
   TradeRequestSchema,
   type Constituent,
   type ResearchBriefEvent,
 } from "@marketmind/shared";
+import { BacktestError, runStrategyBacktest } from "../backtest/service.js";
 import { streamResearch, type ResearchGraph, type ResearchInput } from "../pipeline/graph.js";
 import { TradeError, type PaperTradingEngine } from "../portfolio/engine.js";
 import { insertBrief, latestBriefs } from "../store/briefs.js";
@@ -97,6 +101,43 @@ export function createApp({ graph, conn, universe, portfolio }: AppDeps): Expres
     }
     const limit = Number(req.query["limit"] ?? 20);
     res.json(await latestBriefs(conn, { ...(ticker ? { ticker } : {}), limit }));
+  });
+
+  app.get("/api/backtest", async (req, res) => {
+    const strategy = BacktestStrategySchema.safeParse(req.query["strategy"] ?? "sma-cross");
+    if (!strategy.success) {
+      res.status(400).json({ error: `Invalid strategy — expected "sma-cross" or "briefs"` });
+      return;
+    }
+    let tickers: string[] | undefined;
+    const rawTickers = req.query["tickers"];
+    if (typeof rawTickers === "string" && rawTickers !== "") {
+      tickers = [];
+      for (const raw of rawTickers.split(",")) {
+        const parsed = TickerSchema.safeParse(raw.trim());
+        if (!parsed.success) {
+          res.status(400).json({ error: `Invalid ticker "${raw.trim()}"` });
+          return;
+        }
+        tickers.push(parsed.data);
+      }
+    }
+    const from = typeof req.query["from"] === "string" ? req.query["from"] : undefined;
+    try {
+      const result = await runStrategyBacktest(conn, {
+        strategy: strategy.data,
+        ...(tickers !== undefined ? { tickers } : {}),
+        ...(from !== undefined ? { from } : {}),
+      });
+      res.json(result);
+    } catch (error) {
+      if (error instanceof BacktestError) {
+        res.status(error.status).json({ error: error.message });
+        return;
+      }
+      console.error("[backtest] failed:", error);
+      res.status(500).json({ error: "backtest failed — see server logs" });
+    }
   });
 
   app.get("/api/portfolio", async (_req, res) => {

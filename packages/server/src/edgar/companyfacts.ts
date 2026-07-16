@@ -40,6 +40,25 @@ export async function fetchCompanyFacts(cik10: string): Promise<CompanyFacts> {
   return edgarJson<CompanyFacts>(`https://data.sec.gov/api/xbrl/companyfacts/CIK${cik10}.json`);
 }
 
+/**
+ * Point-in-time view of the facts: keep only facts FILED on or before `asOf`
+ * (YYYY-MM-DD). Facts without a `filed` date are dropped — conservative, so a
+ * historical backtest-seed run can never see a number the market didn't have.
+ * Pure; returns a new object.
+ */
+export function filterFactsAsOf(facts: CompanyFacts, asOf: string): CompanyFacts {
+  const gaap = facts.facts["us-gaap"] ?? {};
+  const filtered: NonNullable<CompanyFacts["facts"]["us-gaap"]> = {};
+  for (const [tag, entry] of Object.entries(gaap)) {
+    const units: Record<string, XbrlFact[]> = {};
+    for (const [unit, factList] of Object.entries(entry.units)) {
+      units[unit] = factList.filter((f) => f.filed !== undefined && f.filed <= asOf);
+    }
+    filtered[tag] = { label: entry.label ?? null, units };
+  }
+  return { cik: facts.cik, entityName: facts.entityName, facts: { "us-gaap": filtered } };
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------

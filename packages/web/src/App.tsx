@@ -9,6 +9,7 @@
  * and paper-portfolio snapshots (useQuotes).
  */
 import { useCallback, useMemo, useState } from "react";
+import { BacktestPanel } from "./components/BacktestPanel";
 import { BriefView } from "./components/BriefView";
 import { PipelinePanel } from "./components/PipelinePanel";
 import { PortfolioPanel } from "./components/PortfolioPanel";
@@ -85,6 +86,8 @@ export function App() {
       </main>
 
       <PortfolioPanel portfolio={portfolio} />
+
+      <BacktestPanel />
 
       {run.brief && (
         <BriefView
